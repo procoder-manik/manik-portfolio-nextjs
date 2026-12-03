@@ -112,7 +112,7 @@ export default function FormBuilder({ id }) {
   const pay = form.payment || {};
   return (
     <div>
-      <div className="sticky top-0 z-20 -mx-5 mb-5 border-b border-line bg-base/90 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 mb-5 border-b border-line bg-base/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <Link href="/admin/forms" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line hover:bg-raised" aria-label="Back"><ArrowLeft size={16} /></Link>

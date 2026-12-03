@@ -17,25 +17,28 @@ export const NAV = [
 ];
 
 /* The admin menu: a deep navy panel in both light and dark mode. Each group folds away; the folded groups are
-   remembered on this device, and the group holding the open page always stays open. */
-export default function Sidebar({ role = 'administrator', open = false, onClose }) {
+   remembered on this device, and the group holding the open page always stays open.
+   mini (computers only): a slim rail of icons, the name shows beside an icon on hover. On phones the menu slides in. */
+export default function Sidebar({ role = 'administrator', open = false, onClose, mini = false }) {
   const path = usePathname();
   const [shut, setShut] = useState({});
   useEffect(() => { try { setShut(JSON.parse(localStorage.getItem('admin-nav-shut') || '{}')); } catch {} }, []);
   const toggle = (g) => setShut((s) => { const n = { ...s, [g]: !s[g] }; try { localStorage.setItem('admin-nav-shut', JSON.stringify(n)); } catch {} return n; });
   const active = (h) => (h === '/admin' ? path === h : path === h || path.startsWith(`${h}/`));
+  const hideOnMini = mini ? 'lg:hidden' : '';
   return (
     <>
-      {open && <div className="fixed inset-0 z-40 bg-[#070c1e]/60 backdrop-blur-sm lg:hidden" onClick={onClose} />}
-      <aside className={cn('admin-nav fixed inset-y-0 left-0 z-50 flex w-[268px] flex-col text-white/75 transition-transform duration-300 ease-out lg:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
-        <div className="flex items-center justify-between px-5 pb-4 pt-5">
+      <div onClick={onClose} className={cn('fixed inset-0 z-40 bg-[#070c1e]/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden', open ? 'opacity-100' : 'pointer-events-none opacity-0')} />
+      <aside className={cn('admin-nav fixed inset-y-0 left-0 z-50 flex w-[284px] max-w-[86vw] flex-col pt-[env(safe-area-inset-top)] text-white/75 transition-[transform,width] duration-300 ease-out lg:max-w-none lg:translate-x-0',
+        open ? 'translate-x-0' : '-translate-x-full', mini ? 'lg:w-[80px]' : 'lg:w-[268px]')}>
+        <div className={cn('flex items-center justify-between px-5 pb-4 pt-5', mini && 'lg:justify-center lg:px-0')}>
           <Link href="/admin" onClick={onClose} className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#06b6d4] font-display text-sm font-bold text-white shadow-[0_10px_24px_-10px_#2563eb]">MH</span>
-            <span><span className="block font-display text-[1.05rem] font-semibold leading-tight text-white">Manik Hossain</span><span className="text-xs text-white/45">Admin panel</span></span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#06b6d4] font-display text-sm font-bold text-white shadow-[0_10px_24px_-10px_#2563eb]">MH</span>
+            <span className={hideOnMini}><span className="block font-display text-[1.05rem] font-semibold leading-tight text-white">Manik Hossain</span><span className="text-xs text-white/45">Admin panel</span></span>
           </Link>
           <button className="grid h-9 w-9 place-items-center rounded-xl text-white/60 hover:bg-white/10 lg:hidden" onClick={onClose} aria-label="Close menu"><X size={18} /></button>
         </div>
-        <nav className="admin-scroll flex-1 overflow-y-auto px-3 pb-4">
+        <nav className={cn('admin-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4', mini && 'no-scrollbar lg:px-3')}>
           {NAV.map(([g, all]) => {
             const items = all.filter(([h]) => can(role, areaForPath(h)));
             if (!items.length) return null;
@@ -43,21 +46,23 @@ export default function Sidebar({ role = 'administrator', open = false, onClose 
             const closed = shut[g] && !here && g !== 'Overview';
             return (
               <div key={g} className="mb-2">
-                {g !== 'Overview' && (
-                  <button type="button" onClick={() => toggle(g)} aria-expanded={!closed} className="flex w-full items-center justify-between rounded-lg px-3 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40 hover:text-white/70">
+                {g !== 'Overview' && (<>
+                  <button type="button" onClick={() => toggle(g)} aria-expanded={!closed} className={cn('flex w-full items-center justify-between rounded-lg px-3 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40 hover:text-white/70', hideOnMini)}>
                     {g}<ChevronDown size={13} className={cn('transition-transform duration-300', closed && '-rotate-90')} />
                   </button>
-                )}
-                <div className={cn('grid transition-[grid-template-rows] duration-300 ease-out', closed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]')}>
+                  {mini && <span className="mx-auto my-2 hidden h-px w-8 bg-white/10 lg:block" />}
+                </>)}
+                <div className={cn('grid transition-[grid-template-rows] duration-300 ease-out', closed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]', mini && 'lg:grid-rows-[1fr]')}>
                   <div className="overflow-hidden">
                     {items.map(([h, l, I]) => {
                       const on = active(h);
                       return (
-                        <Link key={h} href={h} onClick={onClose} aria-current={on ? 'page' : undefined}
-                          className={cn('group mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2 text-[0.9rem] transition duration-200',
+                        <Link key={h} href={h} onClick={onClose} aria-current={on ? 'page' : undefined} aria-label={mini ? l : undefined} title={mini ? l : undefined}
+                          className={cn('group/i relative mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2 text-[0.9rem] transition duration-200 active:scale-[.98]', mini && 'lg:justify-center lg:px-0 lg:py-2.5',
                             on ? 'bg-gradient-to-r from-[#2563eb] to-[#1d8fe8] font-medium text-white shadow-[0_10px_24px_-12px_#2563eb]' : 'hover:bg-white/[.07] hover:text-white')}>
-                          <I size={17} className={cn('shrink-0 transition', on ? 'text-white' : 'text-white/45 group-hover:text-white/80')} />
-                          <span className="truncate">{l}</span>
+                          <I size={mini ? 19 : 17} className={cn('shrink-0 transition', on ? 'text-white' : 'text-white/45 group-hover/i:text-white/80')} />
+                          <span className={cn('truncate', hideOnMini)}>{l}</span>
+                          
                         </Link>
                       );
                     })}
@@ -67,10 +72,10 @@ export default function Sidebar({ role = 'administrator', open = false, onClose 
             );
           })}
         </nav>
-        <div className="p-3">
-          <a href="/" target="_blank" rel="noopener" className="tex tex-blue flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-sm font-semibold">
-            <span><span className="block">View the website</span><span className="text-xs font-normal text-white/75">Opens in a new tab</span></span>
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-white/20 ring-1 ring-white/30"><ExternalLink size={15} /></span>
+        <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          <a href="/" target="_blank" rel="noopener" aria-label="View the website" className={cn('tex tex-blue flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-sm font-semibold', mini && 'lg:justify-center lg:px-0')}>
+            <span className={hideOnMini}><span className="block">View the website</span><span className="text-xs font-normal text-white/75">Opens in a new tab</span></span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 ring-1 ring-white/30"><ExternalLink size={15} /></span>
           </a>
         </div>
       </aside>

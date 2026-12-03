@@ -73,7 +73,7 @@ export default function Editor({ resource, id, settingsKey }) {
     <InfoScope.Provider value={settingsKey || resource}>
     <AiCtx.Provider value={{ scope: settingsKey || resource, getDoc: () => docRef.current }}>
     <div>
-      <div className="sticky top-0 z-20 -mx-5 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-base/90 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
+      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-base/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 sm:py-4">
         <div className="flex min-w-0 items-center gap-3">
           {!settingsKey && <Link href={`/admin/${resource}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line hover:bg-raised" aria-label="Back"><ArrowLeft size={16} /></Link>}
           <h1 className="flex min-w-0 items-center gap-2 text-xl font-semibold"><span className="truncate">{title}</span><InfoTip size={15} text={SECTION_INFO[settingsKey || resource]} /></h1>

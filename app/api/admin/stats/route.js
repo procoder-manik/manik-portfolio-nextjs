@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { adminRoute } from '@/lib/server-auth';
 import { dbConnect, hasDB } from '@/lib/db';
-import { Project, Post, Order, Message, Package, Service, PitchSite, CaseStudy, App, FormEntry, Popup, NotFoundHit } from '@/lib/models';
+import { Project, Post, Order, Message, Package, Service, PitchSite, CaseStudy, App, FormEntry, Popup, NotFoundHit, VisitDay } from '@/lib/models';
+import { lastDays, dec, onlineNow } from '@/lib/visits';
 import { serialize } from '@/lib/utils';
 import { can } from '@/lib/roles';
 
@@ -24,6 +25,25 @@ async function perMonth(model, match, start, list, sum) {
   return list.map((m) => Math.round((by[m.key] || 0) * 100) / 100);
 }
 
+/* Visitors for the last 30 days: daily series, today, top pages, sources, devices and countries. */
+async function visitors() {
+  const days = lastDays(30);
+  const rows = await VisitDay.find({ day: { $in: days } }).lean();
+  const by = Object.fromEntries(rows.map((r) => [r.day, r]));
+  const add = (into, obj) => { for (const [k, v] of Object.entries(obj || {})) into[dec(k)] = (into[dec(k)] || 0) + v; return into; };
+  const pages = {}, refs = {}, devices = {}, countries = {};
+  rows.forEach((r) => { add(pages, r.pages); add(refs, r.refs); add(devices, r.devices); add(countries, r.countries); });
+  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const today = by[days.at(-1)] || {}; const yesterday = by[days.at(-2)] || {};
+  return {
+    days: days.map((d) => d.slice(5)), visitorsByDay: days.map((d) => by[d]?.visitors || 0), viewsByDay: days.map((d) => by[d]?.views || 0),
+    today: { visitors: today.visitors || 0, views: today.views || 0, newVisitors: today.newVisitors || 0 },
+    yesterday: { visitors: yesterday.visitors || 0, views: yesterday.views || 0 },
+    total: { visitors: rows.reduce((a, r) => a + (r.visitors || 0), 0), views: rows.reduce((a, r) => a + (r.views || 0), 0), newVisitors: rows.reduce((a, r) => a + (r.newVisitors || 0), 0) },
+    pages: top(pages, 8), refs: top(refs, 6), devices, countries: top(countries, 6), online: onlineNow(),
+  };
+}
+
 export const GET = adminRoute(async (req, ctx, admin) => {
   if (!hasDB()) return NextResponse.json({ noDB: true });
   await dbConnect();
@@ -34,7 +54,7 @@ export const GET = adminRoute(async (req, ctx, admin) => {
     perMonth(Project, {}, start, list), perMonth(Post, {}, start, list),
   ]);
   const content = { projects, posts, packages, services, pitchSites, caseStudies, apps, popups };
-  const base = { months: list.map((m) => m.label), content, projectsByMonth, postsByMonth };
+  const base = { months: list.map((m) => m.label), content, projectsByMonth, postsByMonth, visits: await visitors().catch(() => null) };
   // Orders, messages and form answers hold customer details, so only roles with the shop area get them.
   if (!can(admin.role, 'shop')) return NextResponse.json({ ...base, ...content, shop: false, recentOrders: [], recentMessages: [] });
 

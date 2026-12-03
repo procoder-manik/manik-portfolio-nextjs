@@ -48,7 +48,7 @@ export default function CardLayout({ layout = 'grid', columns = 3, autoplay = fa
   return (
     <div className="relative" role="region" aria-roledescription="carousel" aria-label={label}>
       {/* Scroll areas clip anything outside them, so the padding below gives card shadows and the Most popular badge room, and negative margins keep the layout where it was. */}
-      <div ref={ref} className="no-scrollbar -mx-5 -mb-8 -mt-3 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-5 pb-11 pt-7 scroll-px-5" style={{ scrollbarWidth: 'none' }}>
+      <div ref={ref} className="no-scrollbar -mx-5 -mb-[4.75rem] -mt-3 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-5 pb-[5.5rem] pt-7 scroll-px-5 sm:-mx-8 sm:px-8 sm:scroll-px-8" style={{ scrollbarWidth: 'none' }}>
         {nodes.map((n, i) => <div key={i} className={cn('shrink-0 snap-start snap-always md:snap-normal', WIDTH[cols])}>{n}</div>)}
       </div>
       {pages > 1 && (

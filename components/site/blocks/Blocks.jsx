@@ -162,8 +162,8 @@ async function Block({ b, first, ctx }) {
     case 'cta':
       return (
         <section id={b.anchor || undefined} className="px-3 py-12 sm:px-5">
-          <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] bg-signal px-6 py-16 text-white sm:px-14 sm:py-20">
-            <div className="grid-paper pointer-events-none absolute inset-0 opacity-60 [--grid:255_255_255]" />
+          <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] tex tex-signal tex-lg px-6 py-16 text-white sm:px-14 sm:py-20">
+            <div className="grid-paper pointer-events-none absolute inset-0 opacity-30 [--grid:255_255_255]" />
             <div className="relative grid items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
               <div><h2 className="h-section max-w-[16ch] text-white">{b.heading}</h2>{b.body && <p className="mt-5 max-w-lg text-lg text-white/80">{b.body}</p>}</div>
               <div className="flex flex-wrap gap-3 lg:justify-end"><Btn b={b.primary} primary light /><Btn b={b.secondary} light /></div>

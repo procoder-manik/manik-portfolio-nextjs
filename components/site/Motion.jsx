@@ -50,8 +50,10 @@ export default function Motion() {
     let raf = 0; let lastBtn = null;
 
     const onMove = (e) => {
-      const card = e.target.closest?.('.card');
+      const card = e.target.closest?.('.card, .tex');
       if (card) { const r = card.getBoundingClientRect(); card.style.setProperty('--mx', `${e.clientX - r.left}px`); card.style.setProperty('--my', `${e.clientY - r.top}px`); }
+      const pb = e.target.closest?.('.btn-primary');
+      if (pb) { const r = pb.getBoundingClientRect(); pb.style.setProperty('--bx', `${e.clientX - r.left}px`); pb.style.setProperty('--by', `${e.clientY - r.top}px`); }
       if (reduce) return;
       const btn = e.target.closest?.('.btn-primary');
       if (lastBtn && lastBtn !== btn) { lastBtn.style.setProperty('--tx', '0px'); lastBtn.style.setProperty('--ty', '0px'); lastBtn = null; }

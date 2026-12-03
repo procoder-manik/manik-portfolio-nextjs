@@ -46,11 +46,11 @@ export default function ChatWidget({ cfg = {}, site = {} }) {
         {open && (
           <motion.div initial={{ opacity: 0, y: 16, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: .97 }} transition={{ duration: .3, ease: [0.16, 1, 0.3, 1] }}
             className="mb-3 flex h-[min(560px,calc(100vh-120px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)]" role="dialog" aria-label={cfg.title}>
-            <div className="flex items-center gap-3 border-b border-line bg-gradient-to-br from-signal/20 to-transparent px-4 py-3.5">
+            <div className="tex tex-signal flex items-center gap-3 px-4 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <span className="relative"><img loading="lazy" decoding="async" src={site.avatar} alt="" className="h-10 w-10 rounded-full object-cover" /><span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-good ring-2 ring-surface" /></span>
-              <div className="min-w-0 flex-1"><p className="font-display font-semibold text-ink">{cfg.title}</p><p className="text-xs text-muted">Replies {String(site.replyTime || '').toLowerCase()}</p></div>
-              <button onClick={() => setOpen(false)} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-raised hover:text-ink" aria-label="Close chat"><X size={17} /></button>
+              <span className="relative"><img loading="lazy" decoding="async" src={site.avatar} alt="" className="h-10 w-10 rounded-full object-cover" /><span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-good ring-2 ring-white" /></span>
+              <div className="min-w-0 flex-1"><p className="font-display font-semibold text-white">{cfg.title}</p><p className="text-xs text-white/80">Replies {String(site.replyTime || '').toLowerCase()}</p></div>
+              <button onClick={() => setOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25" aria-label="Close chat"><X size={17} /></button>
             </div>
             <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
               <Bubble role="bot" text={cfg.greeting} />
@@ -80,14 +80,14 @@ export default function ChatWidget({ cfg = {}, site = {} }) {
             </div>
             <form onSubmit={(e) => { e.preventDefault(); ask(); }} className="flex items-center gap-2 border-t border-line p-3">
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type your question" className="field flex-1 rounded-full py-2.5 text-sm" maxLength={500} aria-label="Message" />
-              <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-signal text-white disabled:opacity-50" disabled={busy || !text.trim()} aria-label="Send">{busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}</button>
+              <button className="tex tex-signal grid h-10 w-10 shrink-0 place-items-center rounded-full disabled:opacity-50" disabled={busy || !text.trim()} aria-label="Send">{busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}</button>
             </form>
             {cfg.whatsappHandoff && site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="border-t border-line py-2 text-center text-xs text-muted hover:text-ink">Prefer WhatsApp? Chat there instead</a>}
           </motion.div>
         )}
       </AnimatePresence>
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat' : 'Open chat'}
-        className={`group ${cfg.position === 'right' ? 'ml-auto' : 'mr-auto'} grid h-14 w-14 place-items-center rounded-full bg-signal text-white shadow-[0_18px_40px_-12px_rgb(var(--signal))] transition hover:scale-105`}>
+        className={`group ${cfg.position === 'right' ? 'ml-auto' : 'mr-auto'} tex tex-signal grid h-14 w-14 place-items-center rounded-full ring-1 ring-white/25 transition hover:scale-105`}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={open ? 'x' : 'm'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: .2 }}>
             {open ? <X size={22} /> : <MessageCircle size={22} />}
@@ -100,5 +100,5 @@ export default function ChatWidget({ cfg = {}, site = {} }) {
 
 function Bubble({ role, text }) {
   const me = role === 'user';
-  return <div className={`flex ${me ? 'justify-end' : ''}`}><p className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${me ? 'rounded-br-md bg-signal text-white' : 'rounded-bl-md bg-raised text-ink'}`}>{text}</p></div>;
+  return <div className={`flex ${me ? 'justify-end' : ''}`}><p className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${me ? 'tex tex-signal rounded-br-md' : 'rounded-bl-md bg-raised text-ink'}`}>{text}</p></div>;
 }

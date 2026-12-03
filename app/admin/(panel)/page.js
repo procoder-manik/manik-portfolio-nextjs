@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Briefcase, PenSquare, ShoppingBag, Inbox, Plus, Package, Wallet, MessageSquareText, TrendingUp, TrendingDown, Sparkles, ArrowRight, PanelsTopLeft, Layers, CalendarDays, Unlink, ClipboardList, CheckCircle2 } from 'lucide-react';
+import { Eye, Users, Globe2, Smartphone, Monitor, Tablet, Briefcase, PenSquare, ShoppingBag, Inbox, Plus, Package, Wallet, MessageSquareText, TrendingUp, TrendingDown, Sparkles, ArrowRight, PanelsTopLeft, Layers, CalendarDays, Unlink, ClipboardList, CheckCircle2 } from 'lucide-react';
 import { api } from '@/components/admin/api';
 import { Notice } from '@/components/admin/Editor';
 import { money, fmtDate, cn } from '@/lib/utils';
@@ -14,7 +14,11 @@ const BLUE = '#2563eb', CYAN = '#06b6d4';
 export default function Dashboard() {
   const [s, setS] = useState(null);
   const load = () => api('/api/admin/stats').then(setS).catch(() => setS({ noDB: true }));
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(() => { if (document.visibilityState === 'visible') api('/api/admin/stats').then(setS).catch(() => {}); }, 60000);
+    return () => clearInterval(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ready = s && !s.noDB;
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -40,9 +44,10 @@ export default function Dashboard() {
 
       {ready && (
         <>
-          <div className="dash-in grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="dash-in grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             {statCards(s).map((c, i) => <Stat key={c.label} {...c} strong={i === 0} />)}
           </div>
+          {s.visits && <Visitors v={s.visits} />}
           <div className="dash-in grid gap-4 lg:grid-cols-3">
             <ChartCard s={s} />
             <div className="grid gap-4">
@@ -89,17 +94,17 @@ function statCards(s) {
 
 function Stat({ label, value, icon: I, href, hint, trend: t, strong }) {
   return (
-    <Link href={href} className={cn('group relative flex min-h-[172px] flex-col rounded-3xl p-5 transition duration-300 hover:-translate-y-0.5 sm:p-6', strong ? 'tex tex-signal' : 'panel tex-soft hover:border-signal/40')}>
-      <div className="flex items-center gap-3">
-        <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-full', strong ? 'bg-white/20 text-white ring-1 ring-white/30' : 'bg-[#0f1b3d] text-white dark:bg-raised')}><I size={18} /></span>
-        <span className={cn('text-[0.95rem] font-medium', strong ? 'text-white/90' : 'text-ink')}>{label}</span>
+    <Link href={href} className={cn('group relative flex min-h-[150px] flex-col rounded-3xl p-4 transition duration-300 hover:-translate-y-0.5 sm:min-h-[172px] sm:p-6', strong ? 'tex tex-signal' : 'panel tex-soft hover:border-signal/40')}>
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full sm:h-11 sm:w-11', strong ? 'bg-white/20 text-white ring-1 ring-white/30' : 'bg-[#0f1b3d] text-white dark:bg-raised')}><I size={18} /></span>
+        <span className={cn('text-[0.82rem] font-medium leading-tight sm:text-[0.95rem]', strong ? 'text-white/90' : 'text-ink')}>{label}</span>
         <ArrowRight size={16} className={cn('ml-auto -translate-x-1 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100', strong ? 'text-white' : 'text-signal')} />
       </div>
-      <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-        <p className={cn('font-display text-[2.1rem] font-bold leading-none tracking-tight tabular-nums', strong ? 'text-white' : 'text-ink')}>{value}</p>
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5 pt-5 sm:pt-6">
+        <p className={cn('font-display text-[1.55rem] sm:text-[2.1rem] font-bold leading-none tracking-tight tabular-nums', strong ? 'text-white' : 'text-ink')}>{value}</p>
         {t && <Pill t={t} strong={strong} />}
       </div>
-      {hint && <p className={cn('mt-3 truncate text-[0.82rem]', strong ? 'text-white/80' : 'text-muted')}>{hint}</p>}
+      {hint && <p className={cn('mt-2.5 line-clamp-2 text-[0.75rem] sm:mt-3 sm:truncate sm:text-[0.82rem]', strong ? 'text-white/80' : 'text-muted')}>{hint}</p>}
     </Link>
   );
 }
@@ -145,7 +150,7 @@ function ChartCard({ s }) {
     </section>
   );
 }
-function LineChart({ labels, series, fmt }) {
+function LineChart({ labels, series, fmt, every = 1 }) {
   const W = 600, H = 220; const [hover, setHover] = useState(null); const box = useRef(null);
   const max = niceMax(Math.max(1, ...series.flatMap((x) => x.data)));
   const X = (i) => (labels.length === 1 ? W / 2 : (i * W) / (labels.length - 1));
@@ -154,7 +159,7 @@ function LineChart({ labels, series, fmt }) {
   const move = (e) => { const r = box.current.getBoundingClientRect(); setHover(Math.max(0, Math.min(labels.length - 1, Math.round(((e.clientX - r.left) / r.width) * (labels.length - 1))))); };
   return (
     <div className="mt-5 grid flex-1 grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-x-3">
-      <div className="flex min-h-60 flex-col justify-between pb-1 text-right text-xs tabular-nums text-muted">{[1, 0.75, 0.5, 0.25, 0].map((k) => <span key={k}>{fmt(Math.round(max * k * 100) / 100)}</span>)}</div>
+      <div className="flex min-h-60 flex-col justify-between pb-1 text-right text-xs tabular-nums text-muted">{[1, 0.75, 0.5, 0.25, 0].map((k) => <span key={k}>{fmt(max >= 20 ? Math.round(max * k) : Math.round(max * k * 100) / 100)}</span>)}</div>
       <div ref={box} className="relative min-h-60 touch-none" onPointerMove={move} onPointerLeave={() => setHover(null)}>
         {[0, 25, 50, 75, 100].map((k) => <span key={k} className="absolute inset-x-0 border-t border-dashed border-muted/20" style={{ top: `${k}%` }} />)}
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
@@ -174,7 +179,68 @@ function LineChart({ labels, series, fmt }) {
         )}
       </div>
       <span />
-      <div className="mt-3 flex justify-between text-xs text-muted">{labels.map((l, i) => <span key={`${l}${i}`}>{l}</span>)}</div>
+      <div className="relative mt-3 h-4 text-xs text-muted">{labels.map((l, i) => (i !== labels.length - 1 && (i % every || labels.length - 1 - i < every / 2 + 0.5) ? null : <span key={`${l}${i}`} className="absolute whitespace-nowrap" style={{ left: `${labels.length > 1 ? (i / (labels.length - 1)) * 100 : 50}%`, transform: `translateX(${i === 0 ? 0 : i === labels.length - 1 ? -100 : -50}%)` }}>{l}</span>))}</div>
+    </div>
+  );
+}
+
+/* ---------- Visitors (counted by /api/track, no cookies) ---------- */
+function Visitors({ v }) {
+  const [range, setRange] = useState(30);
+  const n = v.visitorsByDay.length; const from = Math.max(0, n - range);
+  const labels = v.days.slice(from).map((d) => { const [m, day] = d.split('-'); return `${Number(day)} ${new Date(2000, Number(m) - 1, 1).toLocaleString('en-US', { month: 'short' })}`; });
+  const sumR = (a) => sum(a.slice(from));
+  const devTotal = sum(Object.values(v.devices || {})) || 1;
+  const dev = [['mobile', 'Phones', Smartphone, '#2563eb'], ['desktop', 'Computers', Monitor, '#06b6d4'], ['tablet', 'Tablets', Tablet, '#6366f1']].map(([k, l, I, c]) => ({ k, l, I, c, n: v.devices?.[k] || 0 }));
+  const tiles = [
+    ['Today', v.today.visitors, `${v.today.views} page views`, Users],
+    ['Yesterday', v.yesterday.visitors, `${v.yesterday.views} page views`, CalendarDays],
+    [`Last ${range} days`, sumR(v.visitorsByDay), `${sumR(v.viewsByDay)} page views`, Eye],
+    ['New visitors', v.total.newVisitors, 'First visit in 30 days', Sparkles],
+  ];
+  const maxPage = v.pages[0]?.[1] || 1;
+  return (
+    <div className="dash-in grid gap-4 lg:grid-cols-3">
+      <section className="panel flex flex-col p-5 sm:p-6 lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">Visitors</h2>
+            <p className="flex items-center gap-2 text-sm text-muted"><span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-good" /></span><b className="font-semibold text-ink">{v.online.n}</b> on the site right now</p>
+          </div>
+          <div role="tablist" className="flex rounded-full border border-line bg-raised/60 p-1">
+            {[7, 14, 30].map((r) => <button key={r} role="tab" aria-selected={r === range} onClick={() => setRange(r)} className={cn('rounded-full px-3 py-1.5 text-sm font-medium transition', r === range ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink')}>{r} days</button>)}
+          </div>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {tiles.map(([l, val, h, I], i) => (
+            <div key={l} className={cn('rounded-2xl p-3.5', i === 0 ? 'tex tex-signal' : 'bg-raised/60')}>
+              <p className={cn('flex items-center gap-1.5 text-xs font-medium', i === 0 ? 'text-white/85' : 'text-muted')}><I size={13} />{l}</p>
+              <p className={cn('mt-1.5 font-display text-2xl font-bold tabular-nums', i === 0 ? 'text-white' : 'text-ink')}>{val}</p>
+              <p className={cn('truncate text-[11px]', i === 0 ? 'text-white/75' : 'text-muted')}>{h}</p>
+            </div>
+          ))}
+        </div>
+        <LineChart key={range} labels={labels} every={range > 14 ? 6 : range > 7 ? 3 : 1} series={[{ name: 'Visitors', color: BLUE, data: v.visitorsByDay.slice(from) }, { name: 'Page views', color: CYAN, data: v.viewsByDay.slice(from) }]} fmt={(x) => x} />
+        {!v.total.views && <p className="mt-3 rounded-2xl bg-raised/60 px-4 py-3 text-sm text-muted">Counting started with this update. Visitors appear here as people open the site; your own visits while signed in are not counted.</p>}
+      </section>
+      <section className="panel p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">Top pages</h2>
+        <ul className="mt-3 space-y-2.5">
+          {v.pages.length ? v.pages.map(([p, c]) => (
+            <li key={p}>
+              <div className="flex items-baseline justify-between gap-3 text-sm"><a href={p} target="_blank" rel="noopener" className="truncate text-body hover:text-signal">{p === '/' ? 'Home' : p}</a><b className="font-semibold tabular-nums text-ink">{c}</b></div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised"><div className="h-full rounded-full bg-gradient-to-r from-signal to-signal2" style={{ width: `${Math.max(4, (c / maxPage) * 100)}%` }} /></div>
+            </li>
+          )) : <li className="py-6 text-center text-sm text-muted">No visits counted yet.</li>}
+        </ul>
+        <h3 className="mt-6 text-sm font-semibold text-ink">Where they come from</h3>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {v.refs.length ? v.refs.map(([r, c]) => <span key={r} className="inline-flex items-center gap-1.5 rounded-full bg-raised/70 px-2.5 py-1 text-xs text-body"><Globe2 size={12} className="text-muted" />{r === 'direct' ? 'Direct or app' : r}<b className="font-semibold text-ink">{c}</b></span>) : <span className="text-sm text-muted">Nothing yet.</span>}
+        </div>
+        <h3 className="mt-6 text-sm font-semibold text-ink">Devices</h3>
+        <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-raised">{dev.map((d) => <span key={d.k} style={{ width: `${(d.n / devTotal) * 100}%`, background: d.c }} />)}</div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-body">{dev.map((d) => <span key={d.k} className="inline-flex items-center gap-1.5"><d.I size={13} style={{ color: d.c }} />{d.l}<b className="text-ink">{Math.round((d.n / devTotal) * 100)}%</b></span>)}</div>
+      </section>
     </div>
   );
 }

@@ -282,8 +282,8 @@ export default async function Home() {
       ),
         cta: () => (
       <section id="contact" className="px-3 pb-24 sm:px-5">
-        <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] bg-signal px-6 py-16 text-white sm:px-14 sm:py-24">
-          <div className="grid-paper pointer-events-none absolute inset-0 opacity-60 [--grid:255_255_255]" />
+        <div className="relative mx-auto max-w-shell overflow-hidden rounded-[32px] tex tex-signal tex-lg px-6 py-16 text-white sm:px-14 sm:py-24">
+          <div className="grid-paper pointer-events-none absolute inset-0 opacity-30 [--grid:255_255_255]" />
           <div className="relative grid items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
             <div>
               <h2 className="h-section max-w-[14ch] text-white" data-split=""><SplitText text={home.cta.heading} /></h2>

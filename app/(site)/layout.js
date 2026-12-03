@@ -6,6 +6,7 @@ import BackToTop from '@/components/site/BackToTop';
 import CodeInjector from '@/components/site/CodeInjector';
 import Motion from '@/components/site/Motion';
 import RefTracker from '@/components/site/RefTracker';
+import VisitBeacon from '@/components/site/VisitBeacon';
 import PitchBeacon from '@/components/site/PitchBeacon';
 import PitchHello from '@/components/site/PitchHello';
 import AnnouncementBar from '@/components/site/AnnouncementBar';
@@ -46,6 +47,7 @@ export default async function SiteLayout({ children }) {
       <Integrations cfg={integrations} />
       <Motion />
       <RefTracker />
+      <VisitBeacon />
       <PitchBeacon />
       <PitchHello />
       {popupRules?.enabled !== false && popups.length > 0 && <PopupManager popups={popups} rules={popupRules} />}

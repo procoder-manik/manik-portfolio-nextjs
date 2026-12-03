@@ -58,7 +58,9 @@
   .lede { @apply text-muted; font-size: 1.125rem; max-width: 34rem; }
 
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[0.95rem] font-semibold transition duration-300 ease-out disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-primary { @apply btn bg-signal hover:brightness-110; color: rgb(var(--on-signal)); background-image: linear-gradient(135deg, rgb(var(--signal)) 25%, color-mix(in srgb, rgb(var(--signal)) 65%, rgb(var(--signal-2)))); box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 8px 24px -10px rgb(var(--signal) / .6); }
+  /* Textured like the cards: two soft light circles on the right over the blue-to-cyan gradient, and a light that follows the pointer. */
+  .btn-primary { @apply btn bg-signal hover:brightness-110; color: rgb(var(--on-signal)); background-image: radial-gradient(90px circle at var(--bx, 50%) var(--by, 50%), rgb(255 255 255 / var(--bg-a, 0)), transparent 70%), radial-gradient(circle at calc(100% - 6px) -16px, rgb(255 255 255 / .26) 0 26px, transparent 27px), radial-gradient(circle at calc(100% + 10px) 70%, rgb(255 255 255 / .12) 0 22px, transparent 23px), linear-gradient(125deg, color-mix(in srgb, rgb(var(--signal)) 85%, #000) 0%, rgb(var(--signal)) 40%, color-mix(in srgb, rgb(var(--signal)) 60%, rgb(var(--signal-2))) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 1px 2px rgb(0 0 0 / .12), 0 10px 26px -10px rgb(var(--signal) / .65); }
+  .btn-primary:hover { --bg-a: .28; }
   .btn-ghost { @apply btn bg-raised/70 text-ink backdrop-blur hover:bg-raised; }
   .btn-sm { @apply px-3.5 py-2 text-sm; }
 
@@ -97,12 +99,16 @@
    .tex-soft is the light version for white cards: faint circles in the corner, no colour fill.
    ------------------------------------------------------------------ */
 .tex { position: relative; isolation: isolate; overflow: hidden; color: #fff;
-  background-image: radial-gradient(circle at 88% -10%, rgb(255 255 255 / .24) 0 22%, transparent 22.5%), radial-gradient(circle at 104% 30%, rgb(255 255 255 / .12) 0 26%, transparent 26.5%), var(--tex);
+  background-image: radial-gradient(var(--glow, 420px) circle at var(--mx, 120%) var(--my, -40%), rgb(255 255 255 / var(--glow-a, 0)), transparent 70%), radial-gradient(circle at 88% -10%, rgb(255 255 255 / .24) 0 22%, transparent 22.5%), radial-gradient(circle at 104% 30%, rgb(255 255 255 / .12) 0 26%, transparent 26.5%), var(--tex);
   box-shadow: 0 16px 34px -16px var(--tex-shadow, rgb(var(--signal) / .55)); }
 .tex::before, .tex::after { content: ''; position: absolute; z-index: -1; pointer-events: none; background: rgb(255 255 255 / .09); }
 .tex::before { left: -8%; bottom: -40%; width: 55%; height: 120%; clip-path: polygon(0 100%, 45% 10%, 100% 100%); }
 .tex::after { left: 22%; bottom: -55%; width: 40%; height: 120%; clip-path: polygon(0 100%, 60% 0, 100% 100%); background: rgb(255 255 255 / .06); }
 .tex :is(h1, h2, h3, h4) { color: inherit; }
+/* The light follows the pointer (Motion.jsx sets --mx/--my on hover). Large panels get a wider light and smaller circles. */
+.tex:hover { --glow-a: .2; }
+.tex-lg { --glow: 720px; background-size: auto; }
+.tex-lg:hover { --glow-a: .16; }
 .tex-signal { --tex: linear-gradient(125deg, color-mix(in srgb, rgb(var(--signal)) 80%, #000) 0%, rgb(var(--signal)) 42%, color-mix(in srgb, rgb(var(--signal)) 45%, rgb(var(--signal-2))) 80%, rgb(var(--signal-2)) 110%); }
 .tex-blue { --tex: linear-gradient(125deg, #1d4ed8 0%, #2563eb 40%, #0ea5e9 80%, #22d3ee 105%); --tex-shadow: rgb(37 99 235 / .55); }
 .tex-indigo { --tex: linear-gradient(125deg, #3730a3 0%, #4f46e5 55%, #6366f1 100%); --tex-shadow: rgb(79 70 229 / .5); }
@@ -391,3 +397,7 @@ html:has(.lp[data-mode='dark'][data-palette='mono']) { color-scheme: dark; --bas
 @keyframes dashIn { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
 .dash-in > * { animation: dashIn .55s cubic-bezier(.16,1,.3,1) both; }
 .dash-in > *:nth-child(2) { animation-delay: .05s; } .dash-in > *:nth-child(3) { animation-delay: .1s; } .dash-in > *:nth-child(4) { animation-delay: .15s; } .dash-in > *:nth-child(5) { animation-delay: .2s; }
+@keyframes bellRing { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 75% { transform: rotate(2deg); } }
+/* Installed admin app: no pull-to-refresh bounce or text selection on taps, like a native app. */
+@media (display-mode: standalone) { .admin { overscroll-behavior-y: contain; -webkit-user-select: none; user-select: none; } .admin :is(input, textarea, [contenteditable], p, td, pre, code) { -webkit-user-select: text; user-select: text; } }
+.admin a, .admin button { -webkit-tap-highlight-color: transparent; }
