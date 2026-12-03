@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
+import { btnInk } from '@/lib/btn-ink';
 
 const STATUS = { live: ['Live', 'bg-good/15 text-good'], beta: ['Beta', 'bg-signal/15 text-signal'], 'coming-soon': ['Coming soon', 'bg-amber/15 text-amber'] };
 
@@ -9,18 +10,17 @@ export default function AppCard({ app: a }) {
   const accent = /^#[0-9a-f]{6}$/i.test(a.accent || '') ? a.accent : null;
   const inside = a.landing ? `/${a.landing}` : '';
   const href = inside || a.url || '';
-  const cls = 'group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-line bg-surface transition duration-500 hover:-translate-y-1 hover:border-[color:var(--ac,rgb(var(--signal)))] hover:shadow-[0_34px_70px_-40px_var(--ac,rgb(var(--signal)))]';
-  const style = accent ? { '--ac': accent } : undefined;
+  const cls = 'pcard group flex h-full flex-col overflow-hidden';
+  const style = accent ? { '--ta': accent } : undefined;
   const body = (
     <>
       {a.image && (
-        <div className="relative aspect-[16/10] overflow-hidden border-b border-line" style={{ background: accent ? `radial-gradient(120% 90% at 80% 0%, ${accent}55, transparent 60%)` : undefined }}>
+        <div className="pframe aspect-[16/10]" style={{ backgroundImage: accent ? `radial-gradient(120% 90% at 80% 0%, ${accent}55, transparent 60%)` : undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={a.image} alt={`${a.name} screenshot`} loading="lazy" decoding="async" className="h-full w-full object-cover object-top transition duration-[1.2s] ease-out group-hover:scale-[1.04]" />
         </div>
       )}
       <div className="relative flex flex-1 flex-col p-6">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-30 blur-2xl transition duration-700 group-hover:opacity-60" style={{ background: accent || 'rgb(var(--signal) / .4)' }} />
         <div className="relative flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             {a.logo
@@ -36,7 +36,7 @@ export default function AppCard({ app: a }) {
         {a.description && <p className="relative mt-3 line-clamp-3 text-sm text-body">{a.description}</p>}
         <div className="relative mt-auto flex flex-wrap items-center gap-2 pt-6">
           {(a.tech || []).slice(0, 3).map((t) => <span key={t} className="chip">{t}</span>)}
-          {href && <span className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-ink transition group-hover:text-[color:var(--ac,rgb(var(--signal)))]">{inside ? <>Learn more <ArrowRight size={15} /></> : <>Open <ArrowUpRight size={15} /></>}</span>}
+          {href && <span className="pbtn ml-auto" style={btnInk(accent)}>{inside ? <>Learn more <ArrowRight size={15} /></> : <>Open <ArrowUpRight size={15} /></>}</span>}
         </div>
       </div>
     </>

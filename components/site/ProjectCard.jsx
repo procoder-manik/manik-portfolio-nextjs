@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Clock3 } from 'lucide-react';
 import ScrollShot from './ScrollShot';
+import { btnInk } from '@/lib/btn-ink';
 import { projectDuration } from '@/lib/utils';
 
 export function platformLabel(p) {
@@ -12,11 +13,11 @@ export default function ProjectCard({ project: p, priority }) {
   const tech = (p.technologies || []).slice(0, 4);
   const dur = projectDuration(p);
   return (
-    <article className="group relative flex flex-col">
-      <Link href={`/portfolio/${p.slug}`} className="block rounded-2xl" aria-label={`${p.title}: view project`}>
-        <ScrollShot src={img} alt={p.imageAlt || `${p.title} full-page screenshot`} url={p.liveUrl} direction={p.scrollDirection} accent={p.accent} eager={priority}
-          className="transition-[transform,box-shadow,border-color] duration-500 ease-out group-hover:-translate-y-1 group-hover:border-ink/25 group-hover:shadow-[0_40px_80px_-40px_rgb(var(--signal)/.45)]" />
+    <article className="pcard group flex h-full flex-col p-2.5" style={/^#[0-9a-f]{6}$/i.test(p.accent || '') ? { '--ta': p.accent } : undefined}>
+      <Link href={`/portfolio/${p.slug}`} className="block rounded-[20px]" aria-label={`${p.title}: view project`}>
+        <ScrollShot src={img} alt={p.imageAlt || `${p.title} full-page screenshot`} url={p.liveUrl} direction={p.scrollDirection} accent={p.accent} eager={priority} />
       </Link>
+      <div className="flex flex-1 flex-col px-3.5 pb-3.5">
       <div className="mt-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-[1.35rem] font-semibold">
@@ -25,15 +26,16 @@ export default function ProjectCard({ project: p, priority }) {
           <p className="mt-1 text-[0.95rem] text-muted">{p.industry}</p>
         </div>
         {p.liveUrl && (
-          <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-ink transition hover:border-signal hover:bg-signal hover:text-white" aria-label={`Visit ${p.title} live site`}>
+          <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" style={btnInk(p.accent)} className="pbtn relative z-10 !h-11 !w-11 shrink-0 justify-center !p-0" aria-label={`Visit ${p.title} live site`}>
             <ArrowUpRight size={17} />
           </a>
         )}
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="chip border-transparent font-semibold text-white" style={{ background: p.accent || 'rgb(var(--signal))' }}>{platformLabel(p)}</span>
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+        <span className="pbtn !px-3 !py-1.5 !text-xs" style={btnInk(p.accent)}>{platformLabel(p)}</span>
         {tech.map((t) => <span key={t} className="chip">{t}</span>)}
         {dur && <span className="chip"><Clock3 size={12} />{dur}</span>}
+      </div>
       </div>
     </article>
   );

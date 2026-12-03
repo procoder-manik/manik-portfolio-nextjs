@@ -35,6 +35,20 @@ export default function Shell({ role = 'administrator', name = '', children }) {
     const m = (e) => { const c = e.target.closest?.('.tex'); if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`); } };
     document.addEventListener('pointermove', m, { passive: true }); return () => document.removeEventListener('pointermove', m);
   }, []);
+  // Phones: every admin table turns into a list of cards. Each cell gets its column name (data-label) for that layout.
+  useEffect(() => {
+    const label = () => document.querySelectorAll('table.admin-table').forEach((t) => {
+      const heads = [...t.querySelectorAll('thead th')].map((h) => h.textContent.trim());
+      if (!heads.length) return;
+      t.classList.add('stack');
+      t.querySelectorAll('tbody tr').forEach((r) => [...r.children].forEach((c, i) => { if (c.colSpan === 1 && c.getAttribute('data-label') !== (heads[i] || '')) c.setAttribute('data-label', heads[i] || ''); }));
+    });
+    label();
+    let raf = 0;
+    const mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; label(); }); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { mo.disconnect(); cancelAnimationFrame(raf); };
+  }, [path]);
   // Installable app: register the service worker (scope /admin).
   useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {}); }, []);
 

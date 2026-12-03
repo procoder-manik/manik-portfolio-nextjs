@@ -24,17 +24,31 @@ export default function Dashboard() {
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-signal">{hello}</p>
-          <h1 className="mt-1 flex items-center gap-2 text-[1.9rem] font-bold tracking-tight sm:text-[2.2rem]">Dashboard overview<InfoTip size={16} text={SECTION_INFO.dashboard} /></h1>
-          <p className="mt-1 text-muted">Your site at a glance: leads, orders and content, with what needs you first.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink shadow-[var(--shadow-soft)] md:inline-flex"><CalendarDays size={15} className="text-signal" />{fmtDate(new Date(), { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' })}</span>
-          <Link href="/admin/projects/new" className="btn-primary btn-sm h-10"><Plus size={15} />New project</Link>
-          <Link href="/admin/posts/new" className="btn btn-sm h-10 border border-line bg-surface text-ink hover:border-signal/40"><PenSquare size={15} />New post</Link>
-          <Link href="/admin/packages/new" className="btn btn-sm h-10 border border-line bg-surface text-ink hover:border-signal/40"><Package size={15} />New package</Link>
+      {/* Welcome banner: greeting, what is happening right now, and the things you add most */}
+      <div className="tex tex-navy tex-lg overflow-hidden rounded-[28px] p-5 sm:p-8">
+        <div aria-hidden className="pointer-events-none absolute -right-10 -top-24 -z-10 h-72 w-72 rounded-full bg-[#2563eb]/40 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-64 w-64 rounded-full bg-[#06b6d4]/30 blur-3xl" />
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300"><CalendarDays size={14} />{fmtDate(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+            <h1 className="mt-3 flex items-center gap-2 text-[1.75rem] font-bold tracking-tight sm:text-[2.35rem]">{hello}, Manik<InfoTip size={16} text={SECTION_INFO.dashboard} /></h1>
+            <p className="mt-2 max-w-xl text-sm text-white/70 sm:text-base">Your dashboard overview: leads, orders and content, with what needs you first.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link href="/admin/projects/new" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#0f1b3d] shadow-[0_10px_24px_-10px_rgb(0_0_0/.6)] transition hover:-translate-y-0.5"><Plus size={15} />New project</Link>
+              <Link href="/admin/posts/new" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-semibold ring-1 ring-white/20 transition hover:bg-white/20"><PenSquare size={15} />New post</Link>
+              <Link href="/admin/packages/new" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-semibold ring-1 ring-white/20 transition hover:bg-white/20"><Package size={15} />New package</Link>
+            </div>
+          </div>
+          {ready && s.visits && (
+            <dl className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:gap-3">
+              {[['Online now', s.visits.online.n, true], ['Visitors today', s.visits.today.visitors], ['Views today', s.visits.today.views]].map(([l, v, live]) => (
+                <div key={l} className="rounded-2xl bg-white/[.08] px-3 py-3 ring-1 ring-white/15 backdrop-blur sm:min-w-[118px] sm:px-4">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-medium text-white/70">{live && <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgb(52_211_153/.2)]" />}{l}</dt>
+                  <dd className="mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </div>
 
@@ -85,18 +99,29 @@ function statCards(s) {
   const main = s.revenue?.[0];
   const month = s.revenueByMonth?.at(-1) || 0;
   return [
-    { label: 'Total earned', value: money(main?.total || 0, s.currency), icon: Wallet, href: '/admin/orders', hint: <>{money(month, s.currency)} this month{s.revenue?.length > 1 ? `, plus ${s.revenue.slice(1).map((r) => money(r.total, r._id)).join(', ')}` : ''}</>, trend: trend(s.revenueByMonth) },
-    { label: 'Open orders', value: s.openOrders, icon: ShoppingBag, href: '/admin/orders', hint: s.verifying ? <><b className="font-semibold text-amber">{s.verifying}</b> waiting for a payment check</> : 'Nothing waiting for a payment check', trend: trend(s.ordersByMonth) },
-    { label: 'New leads this month', value: s.leadsByMonth?.at(-1) || 0, icon: MessageSquareText, href: '/admin/entries', hint: 'Messages and form answers', trend: trend(s.leadsByMonth) },
-    { label: 'Unread messages', value: s.unread, icon: Inbox, href: '/admin/messages', hint: `${s.newEntries} new form answers` },
+    { label: 'Total earned', spark: s.revenueByMonth, value: money(main?.total || 0, s.currency), icon: Wallet, href: '/admin/orders', hint: <>{money(month, s.currency)} this month{s.revenue?.length > 1 ? `, plus ${s.revenue.slice(1).map((r) => money(r.total, r._id)).join(', ')}` : ''}</>, trend: trend(s.revenueByMonth) },
+    { label: 'Open orders', spark: s.ordersByMonth, value: s.openOrders, icon: ShoppingBag, href: '/admin/orders', hint: s.verifying ? <><b className="font-semibold text-amber">{s.verifying}</b> waiting for a payment check</> : 'Nothing waiting for a payment check', trend: trend(s.ordersByMonth) },
+    { label: 'New leads this month', spark: s.leadsByMonth, value: s.leadsByMonth?.at(-1) || 0, icon: MessageSquareText, href: '/admin/entries', hint: 'Messages and form answers', trend: trend(s.leadsByMonth) },
+    { label: 'Unread messages', spark: s.messagesByMonth, value: s.unread, icon: Inbox, href: '/admin/messages', hint: `${s.newEntries} new form answers` },
   ];
 }
 
-function Stat({ label, value, icon: I, href, hint, trend: t, strong }) {
+function Spark({ data = [], strong }) {
+  if (data.length < 2 || !data.some(Boolean)) return null;
+  const max = Math.max(...data); const pts = data.map((v, i) => [(i * 100) / (data.length - 1), 26 - (v / max) * 22]);
+  const line = smooth(pts); const col = strong ? '#ffffff' : 'rgb(var(--signal))';
+  return (
+    <svg aria-hidden viewBox="0 0 100 30" preserveAspectRatio="none" className="mt-3 hidden h-8 w-full sm:block">
+      <path d={`${line} L100,30 L0,30 Z`} fill={col} opacity={strong ? 0.16 : 0.1} />
+      <path d={line} fill="none" stroke={col} strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={strong ? 0.95 : 0.85} />
+    </svg>
+  );
+}
+function Stat({ label, value, icon: I, href, hint, trend: t, strong, spark }) {
   return (
     <Link href={href} className={cn('group relative flex min-h-[150px] flex-col rounded-3xl p-4 transition duration-300 hover:-translate-y-0.5 sm:min-h-[172px] sm:p-6', strong ? 'tex tex-signal' : 'panel tex-soft hover:border-signal/40')}>
       <div className="flex items-center gap-2.5 sm:gap-3">
-        <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full sm:h-11 sm:w-11', strong ? 'bg-white/20 text-white ring-1 ring-white/30' : 'bg-[#0f1b3d] text-white dark:bg-raised')}><I size={18} /></span>
+        <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full sm:h-11 sm:w-11', strong ? 'bg-white/20 text-white ring-1 ring-white/30' : 'bg-gradient-to-br from-[#1b2a5a] to-[#0a1230] text-white shadow-[0_8px_18px_-8px_#0f1b3d] ring-1 ring-white/10')}><I size={18} /></span>
         <span className={cn('text-[0.82rem] font-medium leading-tight sm:text-[0.95rem]', strong ? 'text-white/90' : 'text-ink')}>{label}</span>
         <ArrowRight size={16} className={cn('ml-auto -translate-x-1 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100', strong ? 'text-white' : 'text-signal')} />
       </div>
@@ -104,6 +129,7 @@ function Stat({ label, value, icon: I, href, hint, trend: t, strong }) {
         <p className={cn('font-display text-[1.55rem] sm:text-[2.1rem] font-bold leading-none tracking-tight tabular-nums', strong ? 'text-white' : 'text-ink')}>{value}</p>
         {t && <Pill t={t} strong={strong} />}
       </div>
+      <Spark data={spark} strong={strong} />
       {hint && <p className={cn('mt-2.5 line-clamp-2 text-[0.75rem] sm:mt-3 sm:truncate sm:text-[0.82rem]', strong ? 'text-white/80' : 'text-muted')}>{hint}</p>}
     </Link>
   );

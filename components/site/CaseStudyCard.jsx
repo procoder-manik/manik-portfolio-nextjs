@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, ArrowRight, Clock3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { btnInk } from '@/lib/btn-ink';
 
 export function Metric({ m, big, light }) {
   return (
@@ -36,8 +37,8 @@ export default function CaseStudyCard({ c, variant }) {
   const metrics = (c.metrics || []).filter((m) => m.label && (m.after || m.value)).slice(0, 3);
   const href = `/case-studies/${c.slug}`;
   if (variant === 'feature') return (
-    <Link href={href} className="group grid overflow-hidden rounded-[28px] border border-line bg-surface transition duration-500 hover:border-[color:var(--a)] hover:shadow-[0_50px_100px_-60px_var(--a)] lg:grid-cols-[1.1fr_1fr]" style={{ '--a': c.accent || '#6391FF' }}>
-      <Cover c={c} className="aspect-[16/11] lg:aspect-auto lg:min-h-[420px]" />
+    <Link href={href} className="pcard group grid overflow-hidden lg:grid-cols-[1.1fr_1fr]" style={{ '--ta': c.accent || '#2563EB' }}>
+      <Cover c={c} className="m-2.5 mb-0 aspect-[16/11] rounded-[20px] lg:mb-2.5 lg:aspect-auto lg:min-h-[420px]" />
       <div className="flex flex-col p-7 sm:p-10">
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="chip">{c.industry}</span>
@@ -46,18 +47,18 @@ export default function CaseStudyCard({ c, variant }) {
         <h3 className="mt-5 text-[1.7rem] font-semibold leading-tight sm:text-[2rem]">{c.title}</h3>
         <p className="mt-4 text-[1rem] text-muted">{c.summary}</p>
         {metrics.length > 0 && <div className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-3">{metrics.map((m, i) => <Metric key={i} m={m} />)}</div>}
-        <span className="mt-auto inline-flex items-center gap-2 pt-8 font-semibold text-ink transition group-hover:gap-3 group-hover:text-signal">Read the case study <ArrowRight size={17} /></span>
+        <span className="mt-auto pt-8"><span className="pbtn !px-5 !py-3 !text-[0.95rem]" style={btnInk(c.accent)}>Read the case study <ArrowRight size={17} /></span></span>
       </div>
     </Link>
   );
   return (
-    <Link href={href} className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-line bg-surface transition duration-500 hover:-translate-y-1 hover:border-[color:var(--a)]" style={{ '--a': c.accent || '#6391FF' }}>
-      <Cover c={c} className="aspect-[16/10]" />
+    <Link href={href} className="pcard group flex h-full flex-col overflow-hidden" style={{ '--ta': c.accent || '#2563EB' }}>
+      <Cover c={c} className="m-2.5 mb-0 aspect-[16/10] rounded-[20px]" />
       <div className="flex flex-1 flex-col p-6">
         <p className="text-sm text-muted">{c.industry}{c.duration ? ` · ${c.duration}` : ''}</p>
         <h3 className="mt-2 text-xl font-semibold leading-snug">{c.title}</h3>
-        {metrics[0] && <div className="mt-5 rounded-2xl bg-raised/70 p-4"><Metric m={metrics[0]} /></div>}
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-ink group-hover:text-signal">Read case study <ArrowUpRight size={15} /></span>
+        {metrics[0] && <div className="tex tex-accent mt-5 rounded-2xl p-4"><Metric m={metrics[0]} light /></div>}
+        <span className="mt-auto pt-6"><span className="pbtn" style={btnInk(c.accent)}>Read case study <ArrowUpRight size={15} /></span></span>
       </div>
     </Link>
   );
