@@ -19,7 +19,7 @@ function Tags({ value = [], onChange, placeholder }) {
   const [t, setT] = useState('');
   const push = () => { const v = t.trim(); if (v && !value.includes(v)) onChange([...value, v]); setT(''); };
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-base/50 p-2">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line/70 bg-raised/40 p-2">
       {value.map((v) => <span key={v} className="inline-flex items-center gap-1 rounded-full bg-raised px-2.5 py-1 text-xs text-ink">{v}<button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(value.filter((x) => x !== v))}><X size={12} /></button></span>)}
       <input value={t} onChange={(e) => setT(e.target.value)} onBlur={push} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); push(); } }} placeholder={value.length ? '' : placeholder} className="min-w-[140px] flex-1 bg-transparent px-2 py-1 text-sm text-ink outline-none" />
     </div>
@@ -178,7 +178,7 @@ export default function AiWriter() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold"><Sparkles size={24} className="text-signal" />AI writer<InfoTip size={16} text="Type a topic. The AI suggests keywords, then writes the title, meta, URL, headings, article, FAQ and image prompts, and scores the result. One click saves it as a blog post." /></h1>
+        <h1 className="flex items-center gap-2 text-[1.6rem] font-bold tracking-tight sm:text-[1.9rem]"><Sparkles size={24} className="text-signal" />AI writer<InfoTip size={16} text="Type a topic. The AI suggests keywords, then writes the title, meta, URL, headings, article, FAQ and image prompts, and scores the result. One click saves it as a blog post." /></h1>
         <div className="flex gap-2"><Link href="/admin/settings/aiwriter" className="btn-ghost btn-sm"><Settings size={14} />Settings</Link><Link href="/admin/posts" className="btn-ghost btn-sm">All posts</Link></div>
       </div>
       {status && !status.ready && <Notice bad>No AI key yet. Open <Link href="/admin/settings/aiwriter" className="font-semibold underline">AI writer settings</Link> and paste one free key (Gemini, Groq or OpenRouter). It takes a minute, needs no card and works at once. Two or three keys give automatic backup when one is busy.</Notice>}
@@ -187,7 +187,7 @@ export default function AiWriter() {
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-5">
-          <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <section className="panel p-5 sm:p-6">
             <Row label="What is the post about?" info="A topic or a working title, for example How AI improves day by day. The AI turns it into a full SEO post. You can also click Write a post on any AI news item.">
               <input value={brief.topic} onChange={(e) => b({ topic: e.target.value })} placeholder="How AI improves day by day" className="field py-3.5 text-base" aria-label="Topic" />
             </Row>
@@ -217,9 +217,9 @@ export default function AiWriter() {
             <div ref={top} className="scroll-mt-6">
               {genErr && <div className="mb-4 rounded-xl border border-bad/40 bg-bad/10 px-4 py-3 text-sm text-body"><p className="flex items-start gap-2"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-bad" /><span>{genErr}</span></p><button onClick={continueWriting} disabled={!!gen} className="btn-primary btn-sm mt-3"><Sparkles size={14} />Continue writing</button></div>}
               {!genErr && !gen && post.plan && progress.total > 0 && progress.done < progress.total && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-body"><span>The article is {progress.done} of {progress.total} parts written.</span><button onClick={continueWriting} className="btn-primary btn-sm"><Sparkles size={14} />Continue writing</button></div>}
-              <div className="mb-4 flex flex-wrap items-center gap-1 border-b border-line">
-                {TABS.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={cn('-mb-px border-b-2 px-3.5 py-2.5 text-sm font-medium transition', tab === k ? 'border-signal text-ink' : 'border-transparent text-muted hover:text-ink')}>{l}</button>)}
-                <span className="ml-auto flex gap-2 pb-1.5"><button onClick={() => save(false)} disabled={busy === 'save' || !!gen || !post.content} className="btn-ghost btn-sm">{busy === 'save' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}Save as draft</button><button onClick={() => save(true)} disabled={busy === 'save' || !!gen || !post.content} className="btn-primary btn-sm"><Rocket size={14} />Publish now</button></span>
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <div role="tablist" className="admin-tabs">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className="admin-tab">{l}</button>)}</div>
+                <span className="ml-auto flex gap-2"><button onClick={() => save(false)} disabled={busy === 'save' || !!gen || !post.content} className="btn-ghost btn-sm">{busy === 'save' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}Save as draft</button><button onClick={() => save(true)} disabled={busy === 'save' || !!gen || !post.content} className="btn-primary btn-sm"><Rocket size={14} />Publish now</button></span>
               </div>
 
               {tab === 'article' && (
@@ -227,13 +227,13 @@ export default function AiWriter() {
               )}
 
               {tab === 'seo' && (
-                <div className="grid gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+                <div className="grid gap-5 panel p-5 sm:p-6">
                   <Row label={<span>Post title (H1) <Meter n={post.title.length} lo={30} hi={60} /></span>} info="The main headline on the page. Aim for under 60 characters with the primary keyword near the start."><input value={post.title} onChange={(e) => set({ title: e.target.value })} className="field py-2.5 text-sm" /></Row>
                   <Row label={<span>Meta title <Meter n={post.metaTitle.length} lo={30} hi={60} /></span>} info="What Google shows as the blue link. Under 60 characters, with the primary keyword."><input value={post.metaTitle} onChange={(e) => set({ metaTitle: e.target.value })} className="field py-2.5 text-sm" /></Row>
                   <Row label={<span>Meta description <Meter n={post.metaDescription.length} lo={120} hi={160} /></span>} info="The grey text under the link. 120 to 160 characters. Say what the reader gets."><textarea value={post.metaDescription} onChange={(e) => set({ metaDescription: e.target.value })} rows={3} className="field text-sm" /></Row>
                   <div className="rounded-xl border border-line bg-white p-4 font-[arial,sans-serif]"><p className="truncate text-[13px] text-[#4d5156]">yoursite.com › blog › {post.slug}</p><p className="mt-1 text-[19px] leading-snug text-[#1a0dab]">{post.metaTitle}</p><p className="mt-1 line-clamp-2 text-[13.5px] text-[#4d5156]">{post.metaDescription}</p></div>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <Row label="URL slug" info="The address of the post: /blog/this-part. Short, lowercase, with the keyword."><div className="flex items-center rounded-xl border border-line bg-base/50 pl-3 text-sm text-muted">/blog/<input value={post.slug} onChange={(e) => set({ slug: slugify(e.target.value) })} className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-ink outline-none" /></div></Row>
+                    <Row label="URL slug" info="The address of the post: /blog/this-part. Short, lowercase, with the keyword."><div className="flex items-center rounded-2xl border border-line/70 bg-raised/40 pl-3 text-sm text-muted">/blog/<input value={post.slug} onChange={(e) => set({ slug: slugify(e.target.value) })} className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-ink outline-none" /></div></Row>
                     <Row label="Category" info="The AI picks the best existing category or suggests a new one. A new category is created when you save."><input list="cat-list" value={post.category} onChange={(e) => set({ category: e.target.value })} className="field py-2.5 text-sm" /><datalist id="cat-list">{cats.map((c) => <option key={c._id} value={c.name} />)}</datalist></Row>
                   </div>
                   <Row label="Excerpt" info="The short teaser on the blog card."><textarea value={post.excerpt} onChange={(e) => set({ excerpt: e.target.value })} rows={2} className="field text-sm" /></Row>
@@ -256,7 +256,7 @@ export default function AiWriter() {
                     <button onClick={() => makeVisuals(post.plan)} disabled={vis.busy || !post.plan} className="btn-ghost btn-sm mt-3">{vis.busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}{post.images.length ? 'Make new image prompts' : 'Make image prompts'}</button>
                   </div>
                   {post.images.map((im) => (
-                    <div key={im.slot} className="rounded-2xl border border-line bg-surface p-5">
+                    <div key={im.slot} className="panel p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="flex items-center gap-2 font-semibold text-ink"><ImageIcon size={16} className="text-signal" />{im.role === 'table' ? 'Table' : 'Image'} {im.slot}{im.title ? `: ${im.title}` : ''}<span className="rounded-full bg-raised px-2.5 py-0.5 text-xs font-normal text-muted">{im.role}</span>{im.ratio && im.role !== 'table' && <span className="text-xs font-normal text-muted">{im.ratio}</span>}{im.tool && <span className="text-xs font-normal text-muted">Tool: {im.tool}</span>}</p>
                         {im.prompt && <button onClick={() => copy(`p${im.slot}`, im.prompt)} className="btn-ghost btn-sm">{copied === `p${im.slot}` ? <Check size={13} /> : <Copy size={13} />}{copied === `p${im.slot}` ? 'Copied' : 'Copy prompt'}</button>}
@@ -275,9 +275,9 @@ export default function AiWriter() {
               {tab === 'plan' && (
                 <div className="space-y-5">
                   {post.angle && <p className="rounded-xl border border-line bg-surface p-4 text-sm text-body"><b className="text-ink">Angle:</b> {post.angle}</p>}
-                  <div className="rounded-2xl border border-line bg-surface p-5"><h3 className="mb-3 font-semibold text-ink">Outline</h3><ol className="space-y-3">{(post.outline || []).map((s, i) => <li key={i}><p className="font-medium text-ink">H2: {s.h2} <span className="text-xs font-normal text-muted">about {s.words} words</span></p>{s.h3?.length > 0 && <ul className="ml-4 mt-1 list-disc text-sm text-body">{s.h3.map((h, i) => <li key={`${i}-${h}`}>H3: {h}</li>)}</ul>}</li>)}</ol></div>
-                  <div className="rounded-2xl border border-line bg-surface p-5"><h3 className="mb-3 font-semibold text-ink">FAQ (also added to the post as FAQ schema)</h3><ul className="space-y-3">{(post.faq || []).map((f, i) => <li key={i}><p className="font-medium text-ink">{f.q}</p><p className="text-sm text-body">{f.a}</p></li>)}</ul></div>
-                  <div className="rounded-2xl border border-line bg-surface p-5"><h3 className="mb-3 font-semibold text-ink">Related terms to cover</h3><div className="flex flex-wrap gap-1.5">{(post.terms || []).map((t, i) => <span key={`${i}-${t.term}`} className="rounded-full bg-raised px-2.5 py-1 text-xs text-body">{t.term}</span>)}</div></div>
+                  <div className="panel p-5"><h3 className="mb-3 font-semibold text-ink">Outline</h3><ol className="space-y-3">{(post.outline || []).map((s, i) => <li key={i}><p className="font-medium text-ink">H2: {s.h2} <span className="text-xs font-normal text-muted">about {s.words} words</span></p>{s.h3?.length > 0 && <ul className="ml-4 mt-1 list-disc text-sm text-body">{s.h3.map((h, i) => <li key={`${i}-${h}`}>H3: {h}</li>)}</ul>}</li>)}</ol></div>
+                  <div className="panel p-5"><h3 className="mb-3 font-semibold text-ink">FAQ (also added to the post as FAQ schema)</h3><ul className="space-y-3">{(post.faq || []).map((f, i) => <li key={i}><p className="font-medium text-ink">{f.q}</p><p className="text-sm text-body">{f.a}</p></li>)}</ul></div>
+                  <div className="panel p-5"><h3 className="mb-3 font-semibold text-ink">Related terms to cover</h3><div className="flex flex-wrap gap-1.5">{(post.terms || []).map((t, i) => <span key={`${i}-${t.term}`} className="rounded-full bg-raised px-2.5 py-1 text-xs text-body">{t.term}</span>)}</div></div>
                 </div>
               )}
             </div>
@@ -298,7 +298,7 @@ function KeywordPanel({ kw, brief, onPick }) {
   const chip = (k, extra) => <button key={k} type="button" onClick={() => onPick(k)} className={cn('rounded-full border px-3 py-1.5 text-sm transition', on(k) ? 'border-signal bg-signal text-white' : 'border-line text-body hover:border-signal')}>{k}{extra}</button>;
   const ai = kw.ai;
   return (
-    <div className="mt-4 space-y-4 rounded-xl border border-line bg-base/40 p-4">
+    <div className="mt-4 space-y-4 rounded-2xl border border-line/70 bg-raised/40 p-4">
       <p className="text-xs text-muted">Primary and secondary keywords were filled in for you below. Click any suggestion to add or remove it as a secondary keyword. The small <b>Set as primary</b> buttons change the main one.</p>
       {kw.picked && <div className="rounded-lg bg-signal/10 p-3 text-sm"><p><b className="text-ink">Primary:</b> {kw.picked.primary}</p><p className="mt-1 text-body"><b className="text-ink">Secondary:</b> {kw.picked.secondary.join(', ') || 'none found'}</p></div>}
       {ai?.primary?.length > 0 && <div><p className="mb-2 text-xs font-medium text-muted">Primary keyword ideas <span className="font-normal">(AI estimate)</span></p><div className="space-y-2">{ai.primary.map((p) => <div key={p.keyword} className="flex flex-wrap items-center gap-2 text-sm"><button type="button" onClick={() => onPick(p.keyword, true)} className={cn('rounded-full border px-3 py-1.5 font-medium', brief.primary === p.keyword ? 'border-signal bg-signal text-white' : 'border-line text-ink hover:border-signal')}>Set as primary: {p.keyword}</button><span className="text-xs text-muted">{p.intent}, {p.competition} competition. {p.why}</span></div>)}</div></div>}

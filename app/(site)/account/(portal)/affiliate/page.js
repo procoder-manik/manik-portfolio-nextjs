@@ -76,7 +76,7 @@ export default async function Affiliate() {
       </dl>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-        <section className="card p-6">
+        <section className="card p-5 sm:p-6">
           <h2 className="text-lg font-semibold">Balance</h2>
           <dl className="mt-4 space-y-3 text-[0.95rem]">
             <div className="flex justify-between"><dt className="flex items-center gap-2 text-muted"><Clock3 size={15} />On hold ({a.holdDays} days)<InfoTip text={`New commission waits ${a.holdDays} days before it can be withdrawn, in case the order is cancelled.`} /></dt><dd className="text-ink">{money(t.holding, r.base)}</dd></div>
@@ -87,7 +87,7 @@ export default async function Affiliate() {
           <div className="mt-5"><RequestPayout disabled={!canRequest} label={waiting ? 'A payout is on its way' : canRequest ? `Request ${money(t.available, r.base)}` : `Payouts start at ${money(a.minPayout, r.base)}`} /></div>
           <div className="mt-6 border-t border-line pt-5"><h3 className="mb-3 flex items-center gap-1.5 text-sm font-medium">Send my payouts to<InfoTip text="Where your money is sent. Double-check the number or email, because payouts go exactly there." /></h3><PayoutDetails methods={a.payoutMethods || []} method={me.affiliate?.payoutMethod} details={me.affiliate?.payoutDetails} /></div>
         </section>
-        <section className="card p-6">
+        <section className="card p-5 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold">Commissions<InfoTip text="One line per paid order from your link: the order value and what you earned. Cancelled orders are crossed out and not paid." /></h2>
           {rows.length ? (
             <ul className="mt-4 divide-y divide-line">

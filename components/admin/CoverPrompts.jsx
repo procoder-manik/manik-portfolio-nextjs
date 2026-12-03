@@ -46,7 +46,7 @@ export default function CoverPrompts({ f, doc, setDoc }) {
           <p className="text-sm text-body"><b className="text-ink">Text on the image:</b> {res.headline || 'none'} <span className="text-muted">· File name: {res.fileName || 'cover.jpg'} · Size: {res.size} ({res.ratio})</span></p>
           {res.altText && <p className="flex flex-wrap items-center gap-2 text-sm text-body"><span><b className="text-ink">Alt text:</b> {res.altText}</span><Copy1 text={res.altText} label="Copy alt text" /></p>}
           {res.prompts.map((p, i) => (
-            <div key={i} className="rounded-xl border border-line bg-base/50 p-4">
+            <div key={i} className="rounded-2xl border border-line/70 bg-raised/40 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-ink">{i + 1}. {p.label} <span className="font-normal text-muted">· {p.tool}</span></p><Copy1 text={p.prompt} label="Copy prompt" /></div>
               {p.attach && <p className="mt-1 text-xs text-amber">Attach your screenshot to the chat together with this prompt.</p>}
               <p className="mt-2 whitespace-pre-wrap text-sm text-body">{p.prompt}</p>
@@ -60,7 +60,7 @@ export default function CoverPrompts({ f, doc, setDoc }) {
         <button type="button" onClick={() => setMore(!more)} className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-ink">All image sizes on this site<ChevronDown size={15} className={cn('transition', more && 'rotate-180')} /></button>
         {more && (
           <div className="overflow-x-auto border-t border-line px-4 py-3">
-            <table className="w-full min-w-[420px] text-left text-xs">
+            <table className="admin-table min-w-[420px]">
               <thead className="text-muted"><tr><th className="py-1 pr-3 font-medium">Image</th><th className="py-1 pr-3 font-medium">Size</th><th className="py-1 font-medium">Ratio</th></tr></thead>
               <tbody className="text-body">
                 {Object.values(IMAGE_SPECS).map((x) => <tr key={x.label} className="border-t border-line"><td className="py-1.5 pr-3">{x.label}</td><td className="py-1.5 pr-3 font-mono">{x.w} x {x.h}</td><td className="py-1.5">{x.ratio}</td></tr>)}

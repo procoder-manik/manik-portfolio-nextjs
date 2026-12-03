@@ -22,7 +22,7 @@ export default function CRM() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="flex items-center gap-2 text-2xl font-semibold">CRM<InfoTip size={16} text={SECTION_INFO.crm} /></h1><p className="mt-1 text-sm text-muted">Every message, chat and order adds or updates a contact here automatically.</p></div>
+        <div><h1 className="flex items-center gap-2 text-[1.6rem] font-bold tracking-tight sm:text-[1.9rem]">CRM<InfoTip size={16} text={SECTION_INFO.crm} /></h1><p className="mt-1 text-sm text-muted">Every message, chat and order adds or updates a contact here automatically.</p></div>
         <div className="flex flex-wrap gap-2">
           <label className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="field w-44 py-2 pl-9 text-sm" /></label>
           <div className="flex rounded-full border border-line p-0.5">
@@ -33,7 +33,7 @@ export default function CRM() {
         </div>
       </div>
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        {[['Contacts', list.length], ['Open pipeline', money(pipeline)], ['Won', money(won)]].map(([k, v]) => <div key={k} className="rounded-2xl border border-line bg-surface p-4"><p className="text-sm text-muted">{k}</p><p className="mt-1 font-display text-2xl font-bold text-ink">{v}</p></div>)}
+        {[['Contacts', list.length], ['Open pipeline', money(pipeline)], ['Won', money(won)]].map(([k, v]) => <div key={k} className="panel p-4"><p className="text-sm text-muted">{k}</p><p className="mt-1 font-display text-2xl font-bold text-ink">{v}</p></div>)}
       </div>
       {mailTo && <div className="mb-6"><EmailComposer target={{ contactId: mailTo._id }} defaultSubject={`Hi ${mailTo.name?.split(' ')[0] || ''}`} onSent={() => setMailTo(null)} onClose={() => setMailTo(null)} /></div>}
       {items === null ? <Loader2 className="animate-spin text-muted" /> : view === 'board' ? (
@@ -62,8 +62,8 @@ export default function CRM() {
           })}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[720px] text-left text-sm">
+        <div className="panel overflow-x-auto p-2">
+          <table className="admin-table min-w-[720px]">
             <thead className="border-b border-line text-xs text-muted"><tr>{['Name', 'Stage', 'Source', 'Orders', 'Spent', 'Last contact', ''].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-line">
               {list.map((c) => (

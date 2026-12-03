@@ -23,13 +23,13 @@ export default function SiteHealth() {
   if (err) return <Notice>{err}</Notice>;
   if (!d) return <div className="grid place-items-center p-20"><Loader2 className="animate-spin text-muted" /></div>;
   if (d.noDB) return <Notice>Sign-in activity needs the database. Add MONGODB_URI to your environment first.</Notice>;
-  const stat = (label, n, bad) => <div className="rounded-2xl border border-line bg-surface p-5"><p className={`font-display text-3xl font-bold ${bad ? 'text-bad' : 'text-ink'}`}>{n}</p><p className="text-sm text-muted">{label}</p></div>;
+  const stat = (label, n, bad) => <div className="panel p-5"><p className={`font-display text-3xl font-bold ${bad ? 'text-bad' : 'text-ink'}`}>{n}</p><p className="text-sm text-muted">{label}</p></div>;
   const withApp = d.users.filter((u) => u.totp).length;
 
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="flex items-center gap-2 text-2xl font-semibold"><ShieldCheck size={22} className="text-signal" />Site health<InfoTip size={16} text={SECTION_INFO['site-health']} /></h1><p className="mt-1 text-muted">Who signed in to the admin, when, and from where. Kept for 180 days.</p></div>
+        <div><h1 className="flex items-center gap-2 text-[1.6rem] font-bold tracking-tight sm:text-[1.9rem]"><ShieldCheck size={22} className="text-signal" />Site health<InfoTip size={16} text={SECTION_INFO['site-health']} /></h1><p className="mt-1 text-muted">Who signed in to the admin, when, and from where. Kept for 180 days.</p></div>
         <select aria-label="Period" value={days} onChange={(e) => { setD(null); setDays(e.target.value); }} className="field w-auto"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="180">Last 180 days</option></select>
       </div>
 
@@ -40,7 +40,7 @@ export default function SiteHealth() {
         {stat('Users with two-step', `${withApp} of ${d.users.length}`, withApp < d.users.length)}
       </div>
 
-      <section className="mt-8 rounded-2xl border border-line bg-surface">
+      <section className="mt-8 panel">
         <h2 className="border-b border-line px-5 py-3 font-semibold text-ink">Security checklist</h2>
         <ul className="divide-y divide-line">
           {d.checks.map((c) => (
@@ -54,8 +54,8 @@ export default function SiteHealth() {
 
       <section className="mt-8">
         <h2 className="mb-3 font-semibold text-ink">By person</h2>
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[720px] text-left text-sm">
+        <div className="panel overflow-x-auto p-2">
+          <table className="admin-table min-w-[720px]">
             <thead className="border-b border-line text-xs text-muted"><tr><th className="px-4 py-3 font-medium">User</th><th className="px-4 py-3 font-medium">Two-step</th><th className="px-4 py-3 font-medium">Last sign-in</th><th className="px-4 py-3 font-medium">From</th><th className="px-4 py-3 font-medium">Sign-ins</th><th className="px-4 py-3 font-medium">Failed</th></tr></thead>
             <tbody className="divide-y divide-line">
               {d.users.map((u) => (
@@ -74,7 +74,7 @@ export default function SiteHealth() {
       </section>
 
       {d.topFailedIps.length > 0 && (
-        <section className="mt-8 rounded-2xl border border-line bg-surface p-5">
+        <section className="mt-8 panel p-5">
           <h2 className="font-semibold text-ink">Networks with the most failed attempts</h2>
           <ul className="mt-3 flex flex-wrap gap-2">{d.topFailedIps.map((x) => <li key={x.ip} className="rounded-full border border-line px-3 py-1 font-mono text-xs text-body">{x.ip} · {x.n}</li>)}</ul>
         </section>
@@ -83,12 +83,12 @@ export default function SiteHealth() {
       <section className="mt-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold text-ink">Recent activity</h2>
-          <div className="inline-flex gap-1 rounded-xl border border-line bg-base/50 p-1">
+          <div className="inline-flex gap-1 rounded-2xl border border-line/70 bg-raised/40 p-1">
             {[['all', 'All'], ['success', 'Sign-ins'], ['failed', 'Failed']].map(([v, l]) => <button key={v} type="button" onClick={() => { setD(null); setView(v); }} className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${view === v ? 'bg-signal text-white' : 'text-body hover:bg-raised'}`}>{l}</button>)}
           </div>
         </div>
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[720px] text-left text-sm">
+        <div className="panel overflow-x-auto p-2">
+          <table className="admin-table min-w-[720px]">
             <thead className="border-b border-line text-xs text-muted"><tr><th className="px-4 py-3 font-medium">When</th><th className="px-4 py-3 font-medium">Account</th><th className="px-4 py-3 font-medium">Result</th><th className="px-4 py-3 font-medium">Network (IP)</th><th className="px-4 py-3 font-medium">Device</th></tr></thead>
             <tbody className="divide-y divide-line">
               {d.events.length === 0 && <tr><td colSpan={5} className="p-10 text-center text-muted">Nothing here yet.</td></tr>}

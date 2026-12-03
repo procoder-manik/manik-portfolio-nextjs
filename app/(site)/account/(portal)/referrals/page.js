@@ -47,7 +47,7 @@ export default async function Referrals() {
 
       <ol className="grid gap-4 md:grid-cols-3">
         {steps.map(([I, t, b], i) => (
-          <li key={t} className="card p-6" data-reveal>
+          <li key={t} className="card p-5 sm:p-6" data-reveal>
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-signal/15 text-signal"><I size={20} /></span>
             <p className="mt-4 text-sm text-muted">Step {i + 1}</p>
             <h2 className="mt-1 text-lg font-semibold">{t}</h2>
@@ -63,7 +63,7 @@ export default async function Referrals() {
       </dl>
       {(me.credit || 0) > 0 && <p className="rounded-2xl border border-good/40 bg-good/10 px-5 py-4 text-sm text-good">Your {money(me.credit, r.base)} credit is offered automatically at checkout on your next order.</p>}
 
-      <section className="card p-6">
+      <section className="card p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-lg font-semibold">Your rewards<InfoTip text="Every reward you earned. Credit is added to your balance. A coupon code works once, only when you are signed in, until it expires." /></h2>
         {rewards.length ? (
           <ul className="mt-4 divide-y divide-line">

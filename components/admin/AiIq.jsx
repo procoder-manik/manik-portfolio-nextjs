@@ -21,14 +21,14 @@ export default function AiIq() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold"><Brain size={24} className="text-signal" />AI IQ<InfoTip size={16} text={SECTION_INFO['ai-iq']} /></h1>
+        <h1 className="flex items-center gap-2 text-[1.6rem] font-bold tracking-tight sm:text-[1.9rem]"><Brain size={24} className="text-signal" />AI IQ<InfoTip size={16} text={SECTION_INFO['ai-iq']} /></h1>
         <div className="flex gap-2"><Link href="/admin/knowledge" className="btn-ghost btn-sm">All taught answers</Link><a href="/faq" target="_blank" rel="noopener" className="btn-ghost btn-sm"><ExternalLink size={14} />FAQ page</a><Link href="/admin/knowledge/new" className="btn-primary btn-sm">Teach one answer</Link></div>
       </div>
       {err && <Notice bad>{err}</Notice>}
       {ov?.noDB && <Notice>Connect MongoDB to save taught answers. Until then the chat uses the starter answers built into the site.</Notice>}
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <section className="panel p-5 sm:p-6">
           <div className="flex items-baseline justify-between"><h2 className="flex items-center gap-1.5 font-semibold text-ink">What your bot knows<InfoTip size={14} text="Taught answers per service. The more specific answers a service has, the better the bot and the FAQ page serve visitors. Aim for at least 5 per service." /></h2><p className="font-display text-3xl font-bold text-ink">{ov?.total ?? '-'}</p></div>
           <div className="mt-4 space-y-3">
             {cats.map((c) => { const n = count(c); return (
@@ -37,7 +37,7 @@ export default function AiIq() {
             ); })}
           </div>
         </section>
-        <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <section className="panel p-5 sm:p-6">
           <h2 className="flex items-center gap-1.5 font-semibold text-ink">Smart replies<InfoTip size={14} text="With an AI provider and key, the bot writes natural answers from everything you taught it. Without, it matches the closest taught answer and sends it as written, which still works well." /></h2>
           <div className="mt-3 space-y-2 text-sm">
             <p className="flex items-center gap-2">{ov?.ai.chatReady ? <Check size={15} className="text-good" /> : <AlertTriangle size={15} className="text-amber" />}<span className="text-body">Chat AI: {ov?.ai.chatProvider === 'off' ? 'off (matches taught answers)' : `${ov?.ai.chatProvider}${ov?.ai.chatReady ? ' is ready' : ` needs ${ov?.ai.key || 'an API key'}`}`}</span></p>
@@ -60,7 +60,7 @@ function TestBot() {
   const [q, setQ] = useState(''); const [r, setR] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   async function ask(e) { e.preventDefault(); setBusy(true); setErr(''); setR(null); try { setR(await api('/api/admin/ai-iq/test', { method: 'POST', body: { question: q } })); } catch (er) { setErr(er.message); } setBusy(false); }
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section className="panel p-5 sm:p-6">
       <h2 className="flex items-center gap-1.5 font-semibold text-ink">Test your bot<InfoTip size={14} text="Ask a question the way a visitor would. You see the answer the chat would give and which taught answers it used. If it answers badly, teach it the right answer." /></h2>
       <form onSubmit={ask} className="mt-3 flex gap-2"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="How much is an SEO audit?" className="field py-2.5 text-sm" aria-label="Question" required /><button className="btn-primary btn-sm shrink-0" disabled={busy}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}Ask</button></form>
       {err && <p className="mt-3 text-sm text-bad">{err}</p>}
@@ -84,7 +84,7 @@ function Gaps({ ov, cats, reload }) {
   }
   const ignore = async (id) => { await api(`/api/admin/ai-iq/gaps?id=${id}`, { method: 'DELETE' }); reload(); };
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section className="panel p-5 sm:p-6">
       <div className="flex items-center justify-between"><h2 className="flex items-center gap-1.5 font-semibold text-ink">Questions it could not answer<InfoTip size={14} text="Real questions visitors asked the chat that no taught answer matched. Answer them once and the bot learns. This is how it gets smarter every week." /></h2>{gaps.length > 0 && <button onClick={() => confirm('Mark all as handled?') && api('/api/admin/ai-iq/gaps?id=all', { method: 'DELETE' }).then(reload)} className="text-xs text-muted hover:text-ink">Clear all</button>}</div>
       {!gaps.length && <p className="mt-4 text-sm text-muted">Nothing yet. When visitors ask something new, it shows up here.</p>}
       <ul className="mt-3 divide-y divide-line">
@@ -124,9 +124,9 @@ function Teach({ cats, reload }) {
   const upd = (i, v) => setItems(items.map((x, k) => (k === i ? { ...x, ...v } : x)));
   const tab = (k, I, l) => <button key={k} onClick={() => setMode(k)} className={cn('inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition', mode === k ? 'bg-signal text-white' : 'text-body hover:bg-raised')}><I size={15} />{l}</button>;
   return (
-    <section className="mt-5 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section className="mt-5 panel p-5 sm:p-6">
       <h2 className="flex items-center gap-1.5 font-semibold text-ink">Teach it faster<InfoTip size={14} text="AI drafts questions and answers from your own packages and prices. You review every one before saving. Nothing goes live until you press Save." /></h2>
-      <div className="mt-3 inline-flex flex-wrap gap-1 rounded-xl border border-line bg-base/50 p-1">{tab('ai', Sparkles, 'Write with AI')}{tab('url', Globe, 'Learn from a web page')}{tab('text', ClipboardPaste, 'Paste text')}</div>
+      <div className="mt-3 inline-flex flex-wrap gap-1 rounded-2xl border border-line/70 bg-raised/40 p-1">{tab('ai', Sparkles, 'Write with AI')}{tab('url', Globe, 'Learn from a web page')}{tab('text', ClipboardPaste, 'Paste text')}</div>
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_120px]">
         <div><label className="label" htmlFor="t-cat">Group (a service)</label><select id="t-cat" value={cat} onChange={(e) => setCat(e.target.value)} className="field py-2.5 text-sm">{cats.map((c) => <option key={c}>{c}</option>)}</select></div>
         <div><label className="label" htmlFor="t-n">How many</label><input id="t-n" type="number" min={1} max={15} value={count} onChange={(e) => setCount(e.target.value)} className="field py-2.5 text-sm" /></div>

@@ -70,11 +70,16 @@ export function AuthForm({ mode }) {
   const Icon = T[3];
 
   return (
-    <form onSubmit={submit} className="w-full max-w-md rounded-[24px] border border-line bg-surface p-7 sm:p-9">
-      <h1 className="font-display text-[1.75rem] font-bold tracking-[-0.02em] text-ink">{T[0]}</h1>
-      <p className="mt-2 text-muted">{T[1]}</p>
-      {claim && (mode === 'login' || mode === 'register') && <p className="mt-5 rounded-xl bg-signal/10 px-4 py-3 text-sm text-body">Order <strong className="text-ink">{claim}</strong> will be added to your account.</p>}
-      <div className="mt-7 space-y-4">
+    <form onSubmit={submit} className="w-full max-w-md overflow-hidden rounded-[28px] border border-line/70 bg-surface shadow-[0_30px_80px_-40px_rgb(var(--signal)/.45)]">
+      {/* Textured header band with the page icon, then the form */}
+      <div className="tex tex-signal px-6 pb-6 pt-6 sm:px-9 sm:pt-8">
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/95 text-signal"><Icon size={20} /></span>
+        <h1 className="mt-4 font-display text-[1.6rem] font-bold tracking-[-0.02em] sm:text-[1.75rem]">{T[0]}</h1>
+        <p className="mt-1.5 text-sm text-white/85 sm:text-base">{T[1]}</p>
+      </div>
+      <div className="p-6 sm:p-9 sm:pt-7">
+      {claim && (mode === 'login' || mode === 'register') && <p className="mb-2 rounded-2xl bg-signal/10 px-4 py-3 text-sm text-body">Order <strong className="text-ink">{claim}</strong> will be added to your account.</p>}
+      <div className="space-y-4">
         {mode === 'register' && <div><label className="label" htmlFor="a-name">Full name</label><input id="a-name" name="name" required autoComplete="name" defaultValue={sp.get('name') || ''} className="field" /></div>}
         {mode !== 'reset' && <div><label className="label" htmlFor="a-email">Email</label><input id="a-email" name="email" type="email" required autoComplete="email" defaultValue={sp.get('email') || ''} className="field" /></div>}
         {mode === 'register' && <div><label className="label" htmlFor="a-phone">Phone or WhatsApp <span className="text-muted">(optional)</span></label><input id="a-phone" name="phone" autoComplete="tel" className="field" /></div>}
@@ -90,39 +95,46 @@ export function AuthForm({ mode }) {
         {mode === 'register' && <>Already have an account? <Link href={`/account/login${qs}`} className="font-medium text-signal hover:underline">Sign in</Link></>}
         {(mode === 'forgot' || mode === 'reset') && <Link href="/account/login" className="font-medium text-signal hover:underline">Back to sign in</Link>}
       </p>
+      </div>
     </form>
   );
 }
 
-export function AccountNav({ name, avatar, unread = 0, referral, affiliate }) {
+export function AccountNav({ name, avatar, unread = 0, referral, affiliate, email }) {
   const path = usePathname();
   const TABS = [['/account', 'Overview', LayoutDashboard], ['/account/orders', 'Orders', ShoppingBag], ['/account/messages', 'Messages', MessageSquare],
     ...(referral ? [['/account/referrals', 'Refer a friend', Gift]] : []), ...(affiliate ? [['/account/affiliate', 'Affiliate', Handshake]] : []), ['/account/profile', 'Profile', UserRound]];
   const on = (h) => (h === '/account' ? path === h : path.startsWith(h));
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-      <nav className="-mx-1 flex gap-1 overflow-x-auto" aria-label="Account">
+    <div>
+      {/* Account header: a textured card with the customer's photo and name */}
+      <div className="tex tex-signal flex items-center gap-4 rounded-[28px] p-5 sm:p-6">
+        <Link href="/account/profile" className="shrink-0">
+          {avatar ? <img src={avatar} alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-white/60 sm:h-16 sm:w-16" /> : <span className="grid h-14 w-14 place-items-center rounded-full bg-white/95 font-display text-xl font-bold text-signal sm:h-16 sm:w-16">{(name || '?')[0]?.toUpperCase()}</span>}
+        </Link>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-white/70">My account</p>
+          <p className="truncate font-display text-xl font-bold sm:text-2xl">{name || 'Welcome'}</p>
+          {email && <p className="truncate text-sm text-white/80">{email}</p>}
+        </div>
+        <SignOut light />
+      </div>
+      <nav className="admin-tabs mt-4" aria-label="Account">
         {TABS.map(([h, l, I]) => (
-          <Link key={h} href={h} className={cn('flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[0.94rem] font-medium transition', on(h) ? 'bg-raised text-ink' : 'text-muted hover:text-ink')}>
-            <I size={16} className={on(h) ? 'text-signal' : ''} />{l}
+          <Link key={h} href={h} aria-selected={on(h)} aria-current={on(h) ? 'page' : undefined} className="admin-tab">
+            <I size={15} className={on(h) ? 'text-signal' : ''} />{l}
             {h === '/account/messages' && unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-signal px-1.5 text-[11px] font-semibold text-white">{unread}</span>}
           </Link>
         ))}
       </nav>
-      <div className="flex items-center gap-3 text-sm text-muted">
-        <Link href="/account/profile" className="flex items-center gap-2.5 hover:text-ink">
-          {avatar ? <img src={avatar} alt="" className="h-8 w-8 rounded-full border border-line object-cover" /> : <span className="grid h-8 w-8 place-items-center rounded-full bg-signal/15 font-semibold text-signal">{(name || '?')[0]?.toUpperCase()}</span>}
-          <span className="hidden sm:inline">{name}</span>
-        </Link>
-        <SignOut />
-      </div>
     </div>
   );
 }
 
-export function SignOut({ full }) {
+export function SignOut({ full, light }) {
   const router = useRouter(); const [busy, setBusy] = useState(false);
   const out = async () => { setBusy(true); await fetch('/api/account/auth', { method: 'DELETE' }); router.replace('/account/login'); router.refresh(); };
+  if (light) return <button onClick={out} disabled={busy} aria-label="Sign out" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 py-2 text-sm font-semibold ring-1 ring-white/30 transition hover:bg-white/25 sm:px-4">{busy ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />}<span className="hidden sm:inline">Sign out</span></button>;
   return <button onClick={out} disabled={busy} className={cn('btn-ghost btn-sm', full && 'w-full')}>{busy ? <Loader2 size={14} className="animate-spin" /> : <LogOut size={14} />}Sign out</button>;
 }
 

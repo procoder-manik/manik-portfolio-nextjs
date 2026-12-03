@@ -73,13 +73,13 @@ export default function Editor({ resource, id, settingsKey }) {
     <InfoScope.Provider value={settingsKey || resource}>
     <AiCtx.Provider value={{ scope: settingsKey || resource, getDoc: () => docRef.current }}>
     <div>
-      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-base/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 sm:py-4">
-        <div className="flex min-w-0 items-center gap-3">
-          {!settingsKey && <Link href={`/admin/${resource}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line hover:bg-raised" aria-label="Back"><ArrowLeft size={16} /></Link>}
-          <h1 className="flex min-w-0 items-center gap-2 text-xl font-semibold"><span className="truncate">{title}</span><InfoTip size={15} text={SECTION_INFO[settingsKey || resource]} /></h1>
-          {dirty && <span className="shrink-0 rounded-full bg-amber/15 px-2 py-0.5 text-xs text-amber">Unsaved</span>}
+      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 mb-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line/70 bg-base/85 px-4 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {!settingsKey && <Link href={`/admin/${resource}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition hover:border-signal/40" aria-label="Back"><ArrowLeft size={16} /></Link>}
+          <h1 className="flex min-w-0 items-center gap-2 text-lg font-bold tracking-tight sm:text-xl"><span className="truncate">{title}</span><InfoTip size={15} text={SECTION_INFO[settingsKey || resource]} /></h1>
+          {dirty && <span className="shrink-0 rounded-full bg-amber/15 px-2 py-0.5 text-xs font-medium text-amber">Unsaved</span>}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:px-0 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           {status.t === 'ok' && <span className="inline-flex items-center gap-1.5 text-sm text-good"><CheckCircle2 size={15} />Saved</span>}
           {resource === 'service-areas' && !isNew && doc?.slug && !readOnly && <PitchLinkButton slug={doc.slug} />}
           {aiSa && !readOnly && <button onClick={() => setSaAi(true)} className="btn-ghost btn-sm"><Sparkles size={14} className="text-signal" />Write with AI</button>}
@@ -88,7 +88,14 @@ export default function Editor({ resource, id, settingsKey }) {
           {resource === 'popups' && !settingsKey && <PopupFullPreview doc={doc} />}
           {preview && <a href={preview} target="_blank" className="btn-ghost btn-sm"><ExternalLink size={14} />View</a>}
           {!settingsKey && !isNew && !doc.builtin && <button onClick={() => setDlg(true)} className="btn-ghost btn-sm text-bad"><Trash2 size={14} />{doc.trashedAt ? 'Trash options' : 'Delete'}</button>}
-          <button onClick={save} disabled={status.t === 'saving' || readOnly} className="btn-primary btn-sm">{status.t === 'saving' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}{isNew ? 'Create' : 'Save changes'}</button>
+          <button onClick={save} disabled={status.t === 'saving' || readOnly} className="btn-primary btn-sm hidden lg:inline-flex">{status.t === 'saving' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}{isNew ? 'Create' : 'Save changes'}</button>
+        </div>
+      </div>
+      {/* Phones and tablets: the Save button stays at the bottom of the screen, where a thumb reaches it. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-surface/90 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <span className="min-w-0 flex-1 truncate text-sm">{status.t === 'saving' ? <span className="text-muted">Saving…</span> : status.t === 'ok' ? <span className="font-medium text-good">Saved</span> : status.t === 'err' ? <span className="text-bad">Not saved, see the message above</span> : dirty ? <span className="font-medium text-amber">Unsaved changes</span> : <span className="text-muted">All changes saved</span>}</span>
+          <button onClick={save} disabled={status.t === 'saving' || readOnly} className="btn-primary h-11 shrink-0 px-6">{status.t === 'saving' ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}{isNew ? 'Create' : 'Save'}</button>
         </div>
       </div>
       {doc.trashedAt && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-body"><span className="flex items-center gap-2"><AlertTriangle size={16} className="text-amber" />This {conf.singular} is in the Trash and hidden from your site.</span><button onClick={() => patch('restore')} className="btn-ghost btn-sm"><RotateCcw size={14} />Restore</button></div>}
@@ -97,8 +104,8 @@ export default function Editor({ resource, id, settingsKey }) {
       {aiNote && <p className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-good/40 bg-good/10 px-4 py-3 text-sm text-body"><span className="flex items-start gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-good" />{aiNote}</span><button onClick={() => setAiNote('')} aria-label="Close" className="text-muted hover:text-ink"><X size={15} /></button></p>}
 
       {sections.length > 3 && (
-        <div className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
-          {sections.map((s, i) => <button key={s.title} onClick={() => setTab(i)} className={`shrink-0 border-b-2 px-3.5 py-2.5 text-sm font-medium transition ${tab === i ? 'border-signal text-ink' : 'border-transparent text-muted hover:text-ink'}`}>{s.title}</button>)}
+        <div role="tablist" className="admin-tabs mb-6">
+          {sections.map((s, i) => <button key={s.title} role="tab" aria-selected={tab === i} onClick={() => { setTab(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="admin-tab">{s.title}</button>)}
         </div>
       )}
       <div className="grid gap-6">
@@ -106,24 +113,24 @@ export default function Editor({ resource, id, settingsKey }) {
           resource === 'popups' && !settingsKey && ['Content', 'Design'].includes(s.title) ? (
             // Popups: the live preview stays beside the fields while you edit.
             <div key={s.title} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
-              <section className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
-                <h2 className="mb-6 text-lg font-semibold">{s.title}</h2>
+              <section className="panel p-5 sm:p-7">
+                <h2 className="mb-6 flex items-center gap-2.5 text-lg font-semibold"><span className="h-5 w-1 rounded-full bg-gradient-to-b from-signal to-signal2" />{s.title}</h2>
                 <FieldList fields={s.fields} value={doc} slugFrom={conf.slugFrom} onChange={(v) => { setDoc(v); setDirty(true); }} />
               </section>
-              <aside className="rounded-2xl border border-line bg-surface p-4 xl:sticky xl:top-24"><PopupPreviewBox doc={doc} compact /></aside>
+              <aside className="panel p-4 xl:sticky xl:top-24"><PopupPreviewBox doc={doc} compact /></aside>
             </div>
           ) : (
-          <section key={s.title} className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
-            <h2 className="mb-6 text-lg font-semibold">{s.title}</h2>
+          <section key={s.title} className="panel p-5 sm:p-7">
+            <h2 className="mb-6 flex items-center gap-2.5 text-lg font-semibold"><span className="h-5 w-1 rounded-full bg-gradient-to-b from-signal to-signal2" />{s.title}</h2>
             <FieldList fields={s.fields} value={doc} slugFrom={conf.slugFrom} onChange={(v) => { setDoc(v); setDirty(true); }} />
           </section>
           )
         ))}
       </div>
       {sections.length > 3 && (
-        <div className="mt-6 flex justify-between">
-          <button disabled={tab === 0} onClick={() => setTab(tab - 1)} className="btn-ghost btn-sm">Previous section</button>
-          {tab < sections.length - 1 ? <button onClick={() => setTab(tab + 1)} className="btn-ghost btn-sm">Next: {sections[tab + 1].title}</button> : <button onClick={save} className="btn-primary btn-sm"><Save size={14} />{isNew ? 'Create' : 'Save changes'}</button>}
+        <div className="mt-6 flex justify-between gap-2">
+          <button disabled={tab === 0} onClick={() => { setTab(tab - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="btn-ghost btn-sm disabled:opacity-40">Previous</button>
+          {tab < sections.length - 1 ? <button onClick={() => { setTab(tab + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="btn-ghost btn-sm">Next: {sections[tab + 1].title}</button> : <button onClick={save} className="btn-primary btn-sm hidden lg:inline-flex"><Save size={14} />{isNew ? 'Create' : 'Save changes'}</button>}
         </div>
       )}
       {aiSa && <AreaPageAiWizard open={saAi} onClose={() => setSaAi(false)} doc={doc} isNew={isNew} onApply={(fn, via) => { setDoc(fn); setDirty(true); setTab(0); setAiNote(`Written by AI${via ? ` (${via})` : ''}. Read each tab, pick the design, then press ${isNew ? 'Create' : 'Save changes'}.`); }} />}
@@ -139,5 +146,5 @@ export default function Editor({ resource, id, settingsKey }) {
 }
 
 export function Notice({ children, bad }) {
-  return <p className={`mb-6 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${bad ? 'border-bad/40 bg-bad/10 text-bad' : 'border-amber/40 bg-amber/10 text-body'}`}><AlertTriangle size={16} className="mt-0.5 shrink-0" />{children}</p>;
+  return <p className={`mb-6 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${bad ? 'border-bad/30 bg-bad/10 text-bad' : 'border-amber/30 bg-amber/10 text-body'}`}><AlertTriangle size={16} className="mt-0.5 shrink-0" />{children}</p>;
 }

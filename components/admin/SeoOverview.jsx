@@ -22,7 +22,7 @@ export default function SeoOverview() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">SEO overview<InfoTip size={16} text={SECTION_INFO['seo-overview']} /></h1>
+        <h1 className="flex items-center gap-2 text-[1.6rem] font-bold tracking-tight sm:text-[1.9rem]">SEO overview<InfoTip size={16} text={SECTION_INFO['seo-overview']} /></h1>
         <div className="flex gap-2"><Link href="/admin/settings/seo" className="btn-ghost btn-sm">SEO settings</Link></div>
       </div>
       {err && <Notice bad>{err}</Notice>}
@@ -43,8 +43,8 @@ export default function SeoOverview() {
           <button onClick={() => setLowFirst(!lowFirst)} aria-pressed={lowFirst} className={cn('ml-auto rounded-full border px-3.5 py-1.5 text-sm transition', lowFirst ? 'border-signal bg-signal text-white' : 'border-line text-body hover:border-ink/40')}>Lowest score first</button>
           <label className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search pages" className="field w-52 py-2 pl-9 text-sm" aria-label="Search pages" /></label>
         </div>
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[900px] text-left text-sm">
+        <div className="panel overflow-x-auto p-2">
+          <table className="admin-table min-w-[900px]">
             <thead className="border-b border-line text-xs text-muted"><tr><th className="px-4 py-3 font-medium">Page</th><th className="px-4 py-3 font-medium">Score</th><th className="px-4 py-3 font-medium">Focus keyword</th><th className="px-4 py-3 font-medium">Title / description</th><th className="px-4 py-3 font-medium">Index</th><th className="px-4 py-3 font-medium">Schema</th><th className="px-4 py-3 font-medium">Sitemap</th><th className="px-4 py-3" /></tr></thead>
             <tbody className="divide-y divide-line">
               {!rows.length && <tr><td colSpan={8} className="p-10 text-center text-muted">No pages match.</td></tr>}

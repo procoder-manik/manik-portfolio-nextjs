@@ -14,9 +14,9 @@ export default function Account() {
     try { await api('/api/admin/account', { method: 'PUT', body: f }); setMsg({ t: 'ok', m: 'Account updated.' }); e.target.reset(); } catch (err) { setMsg({ t: 'err', m: err.message }); }
   }
   return (
-    <div className="max-w-lg">
-      <h1 className="mb-6 flex items-center gap-2 text-2xl font-semibold">Account<InfoTip size={16} text={SECTION_INFO.account} /></h1>
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+    <div className="admin-head max-w-xl">
+      <h1 className="mb-6 flex items-center gap-2">Account<InfoTip size={16} text={SECTION_INFO.account} /></h1>
+      <form onSubmit={submit} className="space-y-4 panel p-5 sm:p-6">
         <div><label className="label" htmlFor="name">Display name</label><input id="name" name="name" className="field" /></div>
         <div><label className="label" htmlFor="current">Current password</label><input id="current" name="current" type="password" required className="field" autoComplete="current-password" /></div>
         <div><label className="label" htmlFor="next">New password</label><input id="next" name="next" type="password" minLength={10} className="field" autoComplete="new-password" /></div>

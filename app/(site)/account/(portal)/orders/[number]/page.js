@@ -53,7 +53,7 @@ export default async function AccountOrder(props) {
           {o.status === 'verifying' && <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-body">Your payment{o.payment?.transactionId ? ` (transaction ${o.payment.transactionId})` : ''} is being checked. You will get an email once it is confirmed.</p>}
 
           {running && (
-            <section className="card p-6">
+            <section className="card p-5 sm:p-6">
               <ProgressBar value={progressOf(o)} />
               <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3">
                 <div><dt className="text-muted">Started</dt><dd className="mt-1 text-ink">{dt(o.history?.find((h) => h.status === 'in_progress')?.at || o.payment?.paidAt) || 'Soon'}</dd></div>
@@ -63,7 +63,7 @@ export default async function AccountOrder(props) {
             </section>
           )}
 
-          <section className="card p-6">
+          <section className="card p-5 sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-semibold">Project updates<InfoTip text="Progress notes from Manik, newest first. You also get an email for important updates." /></h2>
             {updates.length ? (
               <ol className="mt-5 space-y-6 border-l border-line">
@@ -79,7 +79,7 @@ export default async function AccountOrder(props) {
             ) : <p className="mt-3 text-sm text-muted">{running ? 'Updates I post about your project appear here, newest first.' : 'Once the payment is confirmed, I post progress updates here.'}</p>}
           </section>
 
-          <section className="card p-6">
+          <section className="card p-5 sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-semibold"><Paperclip size={17} className="text-muted" />Files and links<InfoTip text="Previews, design files, logins and handover documents shared for this project. They stay here so you can find them later." /></h2>
             {files.length ? (
               <ul className="mt-4 divide-y divide-line rounded-2xl border border-line">
@@ -93,14 +93,14 @@ export default async function AccountOrder(props) {
             ) : <p className="mt-3 text-sm text-muted">Logins, design files and handover documents are shared here when they are ready.</p>}
           </section>
 
-          <section className="card p-6">
+          <section className="card p-5 sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-semibold">Message me about this order<InfoTip text="Questions or change requests about this project. The reply appears in Messages and in your email." /></h2>
             <div className="mt-4"><MessageForm orderNumber={o.number} /></div>
           </section>
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
-          <section className="card p-6">
+          <section className="card p-5 sm:p-6">
             <h2 className="text-lg font-semibold">Summary</h2>
             <dl className="mt-4 space-y-3 text-[0.95rem]">
               {[['Package', o.package?.name], ['Billing', BILLING[o.package?.billing] || o.package?.billing], ...(o.subscription?.endsAt ? [['Plan starts', dt(o.subscription.startsAt)], ['Plan ends', dt(o.subscription.endsAt)], ['Plan status', { active: 'Active', expired: 'Ended, switched off', renewed: 'Renewed', cancelled: 'Cancelled', pending: 'Starts when paid' }[o.subscription.status] || '']] : []), ...(o.discount > 0 || o.creditUsed > 0 ? [['Price', money(o.subtotal, o.currency)]] : []), ...(o.discount > 0 ? [[`Coupon ${o.coupon?.code || ''}`, `-${money(o.discount, o.currency)}`]] : []), ...(o.creditUsed > 0 ? [['Referral credit', `-${money(o.creditUsed, o.currency)}`]] : []), ['Amount', money(o.amount, o.currency)], ['Payment', m?.name || o.method], ['Paid', dt(o.payment?.paidAt)], ['Invoice', o.invoiceNumber]].filter(([, v]) => v).map(([k, v]) => (
@@ -110,8 +110,8 @@ export default async function AccountOrder(props) {
             <a href={`/invoice/${o.number}?t=${o.token}`} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm mt-6 w-full"><FileText size={14} />View invoice</a>
             {['expired', 'active'].includes(o.subscription?.status) && o.package?.slug && <Link href={`/checkout/${o.package.slug}?period=${o.subscription.period === 'yearly' ? 'yearly' : 'monthly'}`} className="btn-primary btn-sm mt-3 w-full">{o.subscription.status === 'expired' ? 'Renew and switch back on' : 'Renew early'}</Link>}
           </section>
-          {o.requirements && <section className="card p-6"><h2 className="text-lg font-semibold">Your brief</h2><p className="mt-3 whitespace-pre-wrap text-sm text-body">{o.requirements}</p></section>}
-          <section className="card p-6">
+          {o.requirements && <section className="card p-5 sm:p-6"><h2 className="text-lg font-semibold">Your brief</h2><p className="mt-3 whitespace-pre-wrap text-sm text-body">{o.requirements}</p></section>}
+          <section className="card p-5 sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-semibold">History<InfoTip text="Every status change of this order with its date and time." /></h2>
             <ol className="mt-4 space-y-3 border-l border-line">
               {[...(o.history || [])].reverse().map((h, i) => (

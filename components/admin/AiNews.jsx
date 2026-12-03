@@ -16,7 +16,7 @@ export default function AiNews({ onWrite, compact = false, limit = 12 }) {
   useEffect(load, []);
   const list = (items || []).filter((x) => !q || `${x.title} ${x.snippet}`.toLowerCase().includes(q.toLowerCase())).slice(0, limit);
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5">
+    <section className="panel p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold text-ink"><Newspaper size={17} className="text-signal" />AI news<InfoTip size={14} text={SECTION_INFO['ai-news']} /></h2>
         <span className="flex items-center gap-1"><Link href="/admin/settings/aiwriter" className="text-xs text-muted hover:text-ink">Feeds</Link><button onClick={load} aria-label="Refresh" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-raised hover:text-ink"><RefreshCw size={14} /></button></span>

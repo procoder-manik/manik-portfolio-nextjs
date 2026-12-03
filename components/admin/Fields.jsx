@@ -78,12 +78,12 @@ export function Field({ f, value, onChange, doc, slugFrom, setDoc }) {
   if (T === 'menuPlacement') return <MenuPlacement doc={doc || {}} value={value || {}} onChange={onChange} />;
   if (T === 'aiKeys') return <AiKeys />;
   if (T === 'schemaPanel') return <SchemaPanel doc={doc || {}} />;
-  if (T === 'note') return <p className="rounded-xl border border-line bg-base/50 px-4 py-3 text-sm text-body [&_a]:font-medium [&_a]:text-signal" dangerouslySetInnerHTML={{ __html: f.html }} />;
+  if (T === 'note') return <p className="rounded-2xl border border-line/70 bg-raised/40 px-4 py-3 text-sm text-body [&_a]:font-medium [&_a]:text-signal" dangerouslySetInnerHTML={{ __html: f.html }} />;
   if (T === 'switch') return (
     <div>
-      <label htmlFor={id} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line bg-base/50 px-4 py-3">
+      <label htmlFor={id} className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-line/70 bg-raised/40 px-4 py-3">
         <span className="flex items-center gap-1.5 text-sm font-medium text-ink">{f.label}<InfoTip text={fieldInfo(f, scope)} label={`About ${f.label || 'this switch'}`} /></span>
-        <button id={id} type="button" role="switch" aria-checked={!!value} onClick={() => onChange(!value)} className={cn('relative h-6 w-11 shrink-0 rounded-full transition', value ? 'bg-signal' : 'bg-line')}>
+        <button id={id} type="button" role="switch" aria-checked={!!value} onClick={() => onChange(!value)} className={cn('relative h-6 w-11 shrink-0 rounded-full transition', value ? 'bg-gradient-to-r from-signal to-signal2' : 'bg-muted/30')}>
           <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', value ? 'left-[22px]' : 'left-0.5')} />
         </button>
       </label>
@@ -103,8 +103,8 @@ export function Field({ f, value, onChange, doc, slugFrom, setDoc }) {
             <option value="">Choose…</option>{optList(f.options).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>)
         : T === 'segmented' ? (
-          <div className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-base/50 p-1">
-            {optList(f.options).map((o) => <button type="button" key={o.value} onClick={() => onChange(o.value)} className={cn('rounded-lg px-3.5 py-2 text-sm font-medium transition', value === o.value ? 'bg-signal text-white' : 'text-body hover:bg-raised')}>{o.label}</button>)}
+          <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-line/70 bg-raised/40 p-1">
+            {optList(f.options).map((o) => <button type="button" key={o.value} onClick={() => onChange(o.value)} className={cn('rounded-lg px-3.5 py-2 text-sm font-medium transition', value === o.value ? 'bg-gradient-to-br from-signal to-signal2 text-white shadow-sm' : 'text-body hover:bg-raised')}>{o.label}</button>)}
           </div>)
         : T === 'color' ? (
           <div className="flex items-center gap-3"><input type="color" value={value || '#5B8CFF'} onChange={(e) => onChange(e.target.value)} className="h-11 w-14 cursor-pointer rounded-lg border border-line bg-transparent" /><input id={id} value={value || ''} onChange={(e) => onChange(e.target.value)} className="field" /></div>)
@@ -144,7 +144,7 @@ function MultiSelect({ value, options = [], onChange }) {
   const all = [...new Set([...options, ...value])];
   const toggle = (o) => onChange(value.includes(o) ? value.filter((x) => x !== o) : [...value, o]);
   return (
-    <div className="rounded-xl border border-line bg-base/50 p-3">
+    <div className="rounded-2xl border border-line/70 bg-raised/40 p-3">
       <div className="flex flex-wrap gap-1.5">
         {all.map((o) => <button type="button" key={o} onClick={() => toggle(o)} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition', value.includes(o) ? 'border-signal bg-signal text-white' : 'border-line text-body hover:border-ink/40')}>{o}</button>)}
       </div>
@@ -159,7 +159,7 @@ function Tags({ value, onChange }) {
   const [t, setT] = useState('');
   const push = () => { const v = t.trim(); if (v && !value.includes(v)) onChange([...value, v]); setT(''); };
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-base/50 p-2">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line/70 bg-raised/40 p-2">
       {value.map((v) => <span key={v} className="inline-flex items-center gap-1 rounded-full bg-raised px-2.5 py-1 text-xs text-ink">{v}<button type="button" onClick={() => onChange(value.filter((x) => x !== v))} aria-label={`Remove ${v}`}><X size={12} /></button></span>)}
       <input value={t} onChange={(e) => setT(e.target.value)} onBlur={push} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); push(); } else if (e.key === 'Backspace' && !t && value.length) onChange(value.slice(0, -1)); }}
         placeholder={value.length ? '' : 'Type and press Enter'} className="min-w-[140px] flex-1 bg-transparent px-2 py-1 text-sm text-ink outline-none" />
@@ -196,8 +196,8 @@ export function MediaLibrary({ open, onClose, onPick, accept }) {
   const isImg = (t) => t?.startsWith('image');
   const list = (items || []).filter((m) => !accept || accept === '*' || (accept.startsWith('image') ? isImg(m.type) : accept.startsWith('video') ? m.type?.startsWith('video') : true));
   return (
-    <div className="fixed inset-0 z-[80] grid place-items-center bg-black/60 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="flex max-h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line bg-surface" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-[#070c1e]/60 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="flex max-h-[80vh] w-full max-w-4xl flex-col overflow-hidden panel" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4"><h3 className="font-semibold">Media library</h3><button onClick={onClose} aria-label="Close"><X size={18} /></button></div>
         <div className="grid flex-1 grid-cols-3 gap-3 overflow-y-auto p-5 sm:grid-cols-5">
           {items === null && <p className="col-span-full text-sm text-muted">Loading…</p>}
@@ -220,7 +220,7 @@ export function MediaInput({ value, onChange, accept = 'image/*', file }) {
   const go = async (files) => { if (!files?.length) return; setBusy(true); setErr(''); try { const [r] = await upload(files); onChange(r.url); } catch (e) { setErr(e.message); } setBusy(false); };
   const isImg = !file || /\.(png|jpe?g|webp|gif|svg|avif)(\?|$)/i.test(value || '');
   return (
-    <div className="rounded-xl border border-dashed border-line bg-base/40 p-3" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); go(e.dataTransfer.files); }}>
+    <div className="rounded-2xl border border-dashed border-line bg-raised/30 p-3" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); go(e.dataTransfer.files); }}>
       <div className="flex gap-4">
         {!file && (
           <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-raised">
@@ -249,7 +249,7 @@ function Images({ value, onChange }) {
   const ref = useRef(); const [busy, setBusy] = useState(false); const [lib, setLib] = useState(false);
   const go = async (files) => { if (!files?.length) return; setBusy(true); try { const r = await upload(files); onChange([...value, ...r.map((x) => x.url)]); } catch (e) { alert(e.message); } setBusy(false); };
   return (
-    <div className="rounded-xl border border-dashed border-line bg-base/40 p-3" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); go(e.dataTransfer.files); }}>
+    <div className="rounded-2xl border border-dashed border-line bg-raised/30 p-3" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); go(e.dataTransfer.files); }}>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {value.map((v, i) => (
           <div key={v + i} className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-raised">
@@ -286,7 +286,7 @@ export function Markdown({ value, onChange }) {
   const tools = [[Bold, 'Bold', () => wrap('**')], [Italic, 'Italic', () => wrap('_')], [Heading2, 'Heading', () => line('## ')], [Heading3, 'Subheading', () => line('### ')],
     [Link2, 'Link', () => wrap('[', '](https://)', 'link text')], [List, 'Bullet list', () => line('- ')], [ListOrdered, 'Numbered list', () => line('1. ')], [Quote, 'Quote', () => line('> ')], [Code, 'Code', () => wrap('`')]];
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-base/50 focus-within:border-signal">
+    <div className="overflow-hidden rounded-2xl border border-line/70 bg-raised/40 focus-within:border-signal">
       <div className="flex flex-wrap items-center gap-0.5 border-b border-line bg-surface px-2 py-1.5">
         {tools.map(([I, l, fn]) => <button key={l} type="button" title={l} aria-label={l} onClick={fn} disabled={preview} className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-raised hover:text-ink disabled:opacity-40"><I size={15} /></button>)}
         <button type="button" title="Insert image" onClick={() => file.current?.click()} disabled={preview || busy} className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-raised hover:text-ink">{busy ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />}</button>
@@ -309,7 +309,7 @@ function RefMulti({ f, value, onChange }) {
   if (opts === null) return <p className="text-sm text-muted">Loading…</p>;
   if (!opts.length) return <p className="text-sm text-muted">Nothing to pick yet. Add some in {f.source} first.</p>;
   return (
-    <div className="rounded-xl border border-line bg-base/50 p-3">
+    <div className="rounded-2xl border border-line/70 bg-raised/40 p-3">
       <div className="flex flex-wrap gap-1.5">
         {opts.map((o) => { const k = o[f.valueKey]; const on = value.includes(k); return <button type="button" key={o._id} onClick={() => toggle(k)} aria-pressed={on} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition', on ? 'border-signal bg-signal text-white' : 'border-line text-body hover:border-signal/60')}>{o[f.labelKey]}</button>; })}
       </div>
@@ -339,7 +339,7 @@ function Repeater({ f, value, onChange }) {
         {value.map((item, i) => {
           const isOpen = open.includes(i);
           return (
-            <div key={i} className="rounded-xl border border-line bg-base/40">
+            <div key={i} className="rounded-2xl border border-line/70 bg-raised/40">
               <div className="flex items-center gap-1 px-3 py-2">
                 <button type="button" onClick={() => setOpen(isOpen ? open.filter((x) => x !== i) : [...open, i])} className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm font-medium text-ink">
                   <ChevronDown size={15} className={cn('shrink-0 text-muted transition', isOpen ? '' : '-rotate-90')} /><span className="truncate">{String(titleOf(item)).slice(0, 80)}</span>
@@ -427,7 +427,7 @@ function BlocksField({ value, onChange, builtin }) {
 function CorePart({ b, def, onChange }) {
   return (
     <div className="space-y-4">
-      <p className="rounded-xl border border-line bg-base/50 px-4 py-3 text-sm text-body">{def.desc}.{def.editHref && <> The content comes from <a href={def.editHref} target="_blank" rel="noopener" className="font-medium text-signal">this admin screen</a>.</>} Use the arrows to move it, the eye to hide it, the bin to remove it.</p>
+      <p className="rounded-2xl border border-line/70 bg-raised/40 px-4 py-3 text-sm text-body">{def.desc}.{def.editHref && <> The content comes from <a href={def.editHref} target="_blank" rel="noopener" className="font-medium text-signal">this admin screen</a>.</>} Use the arrows to move it, the eye to hide it, the bin to remove it.</p>
       {def.fields?.length > 0 && <FieldList fields={def.fields} value={b} onChange={onChange} />}
     </div>
   );
@@ -451,9 +451,9 @@ function MenuPlacement({ doc, value, onChange }) {
   useEffect(() => { api('/api/admin/settings/navigation').then((j) => setCols((j.item?.footerColumns || []).map((c) => c.title || 'Untitled column'))).catch(() => setCols([])); }, []);
   const v = value || {}; const set = (k, x) => onChange({ ...v, [k]: x });
   const Sw = ({ k, label }) => (
-    <button type="button" role="switch" aria-checked={!!v[k]} onClick={() => set(k, !v[k])} className="flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-base/50 px-4 py-3 text-left">
+    <button type="button" role="switch" aria-checked={!!v[k]} onClick={() => set(k, !v[k])} className="flex w-full items-center justify-between gap-4 rounded-2xl border border-line/70 bg-raised/40 px-4 py-3 text-left">
       <span className="text-sm font-medium text-ink">{label}</span>
-      <span className={cn('relative h-6 w-11 shrink-0 rounded-full transition', v[k] ? 'bg-signal' : 'bg-line')}><span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', v[k] ? 'left-[22px]' : 'left-0.5')} /></span>
+      <span className={cn('relative h-6 w-11 shrink-0 rounded-full transition', v[k] ? 'bg-gradient-to-r from-signal to-signal2' : 'bg-muted/30')}><span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', v[k] ? 'left-[22px]' : 'left-0.5')} /></span>
     </button>
   );
   return (
@@ -717,7 +717,7 @@ function AiPlanView({ doc }) {
     <div className="space-y-4">
       {doc.aiScore != null && <p className="text-sm text-body">Content score when saved: <b className="text-ink">{doc.aiScore} / 100</b>. Open it again in the AI writer to rescore.</p>}
       {(m.images || []).filter((im) => im.role !== 'table').map((im) => (
-        <div key={im.slot} className="rounded-xl border border-line bg-base/40 p-4">
+        <div key={im.slot} className="rounded-2xl border border-line/70 bg-raised/40 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-ink">Image {im.slot}: {im.role}{im.title ? `, ${im.title}` : ''}{im.ratio ? ` (${im.ratio})` : ''}</p>{im.prompt && <button type="button" onClick={() => copy(`p${im.slot}`, im.prompt)} className="btn-ghost btn-sm">{copied === `p${im.slot}` ? 'Copied' : 'Copy prompt'}</button>}</div>
           {im.instructions && <p className="mt-2 text-sm text-body"><b className="text-ink">How to make it:</b> {im.instructions}{im.tool ? ` Tool: ${im.tool}.` : ''}</p>}
           {im.prompt && <p className="mt-2 whitespace-pre-wrap text-sm text-body">{im.prompt}</p>}

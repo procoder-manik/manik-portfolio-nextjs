@@ -24,7 +24,7 @@ export default function SubscriptionBox({ o, onChange, say }) {
   const fill = (months) => { if (!start) return; const d = new Date(start); d.setMonth(d.getMonth() + months); setEnd(day(d)); };
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-6">
+    <section className="panel p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-semibold"><CalendarClock size={17} className="text-signal" />Subscription<InfoTip text="For monthly and yearly plans. The service runs from the start date to the end date. A daily check emails the customer before the end date and again when it has ended, and shows the plan as switched off. Leave the dates empty and they are filled in automatically when you approve the payment." /></h2>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONE[status]}`}>{LABEL[status]}</span>

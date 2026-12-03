@@ -30,15 +30,15 @@ export default function UsersView() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">Users<InfoTip size={16} text={SECTION_INFO.users} /></h1>
+        <h1 className="flex items-center gap-2 text-[1.6rem] font-bold tracking-tight sm:text-[1.9rem]">Users<InfoTip size={16} text={SECTION_INFO.users} /></h1>
         <button className="btn-primary btn-sm" onClick={() => { setMsg(''); setEdit({ role: 'editor', name: '', email: '', password: '' }); }}><Plus size={15} />Add user</button>
       </div>
       {err && <Notice bad>{err}</Notice>}
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
         {Object.entries(ROLES).map(([k, r]) => <div key={k} className="rounded-xl border border-line bg-surface px-4 py-3"><p className="flex items-center gap-2 text-sm font-semibold text-ink"><ShieldCheck size={15} className="text-signal" />{r.label}</p><p className="mt-1 text-xs text-muted">{r.desc}</p></div>)}
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-        <table className="w-full min-w-[640px] text-left text-sm">
+      <div className="panel overflow-x-auto p-2">
+        <table className="admin-table min-w-[640px]">
           <thead className="border-b border-line text-xs text-muted"><tr><th className="px-4 py-3 font-medium">User</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">Last sign-in</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3" /></tr></thead>
           <tbody className="divide-y divide-line">
             {items === null && <tr><td colSpan={5} className="p-10 text-center text-muted"><Loader2 className="mx-auto animate-spin" /></td></tr>}

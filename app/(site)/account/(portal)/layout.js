@@ -19,10 +19,10 @@ export default async function PortalLayout({ children }) {
   const unread = await Message.countDocuments({ ...messageFilter(me), 'replies.0': { $exists: true }, ...(me.messagesSeenAt ? { updatedAt: { $gt: me.messagesSeenAt } } : {}) }).catch(() => 0);
   const r = await refSettings();
   return (
-    <section className="pb-24 pt-28 sm:pt-32">
+    <section className="pb-24 pt-24 sm:pt-32">
       <div className="shell">
-        <AccountNav name={me.name} avatar={me.avatar} unread={unread} referral={Boolean(r.referral?.enabled)} affiliate={Boolean(r.affiliate?.enabled || me.affiliate?.status === 'approved')} />
-        <div className="pt-8 sm:pt-10">{children}</div>
+        <AccountNav name={me.name} email={me.email} avatar={me.avatar} unread={unread} referral={Boolean(r.referral?.enabled)} affiliate={Boolean(r.affiliate?.enabled || me.affiliate?.status === 'approved')} />
+        <div className="pt-6 sm:pt-8">{children}</div>
       </div>
     </section>
   );

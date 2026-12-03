@@ -35,7 +35,7 @@ export function PitchStats({ doc }) {
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
         {[['Opened', doc.views || 0], ['First opened', doc.firstViewAt ? fmtDate(doc.firstViewAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Not yet'], ['Wrote to you', doc.enquiredAt ? fmtDate(doc.enquiredAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Not yet']].map(([k, v]) => (
-          <div key={k} className="rounded-xl border border-line bg-base/50 px-4 py-3"><p className="text-xs text-muted">{k}</p><p className="mt-0.5 font-display text-lg font-semibold text-ink">{v}</p></div>
+          <div key={k} className="rounded-2xl border border-line/70 bg-raised/40 px-4 py-3"><p className="text-xs text-muted">{k}</p><p className="mt-0.5 font-display text-lg font-semibold text-ink">{v}</p></div>
         ))}
       </div>
       {log.length > 0 ? (

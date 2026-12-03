@@ -171,7 +171,7 @@ function LineChart({ labels, series, fmt, every = 1 }) {
           <>
             <span className="pointer-events-none absolute inset-y-0 border-l-2 border-dashed border-signal/50" style={{ left: `${(X(hover) / W) * 100}%` }} />
             {series.map((x) => <span key={x.name} className="pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] bg-surface shadow" style={{ left: `${(X(hover) / W) * 100}%`, top: `${(Y(x.data[hover]) / H) * 100}%`, borderColor: x.color }} />)}
-            <div className={cn('pointer-events-none absolute top-2 z-10 min-w-[8.5rem] whitespace-nowrap rounded-2xl border border-line bg-surface px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,.45)]', hover > labels.length / 2 ? '-translate-x-[calc(100%+12px)]' : 'translate-x-3')} style={{ left: `${(X(hover) / W) * 100}%` }}>
+            <div className={cn('pointer-events-none absolute top-2 z-10 min-w-[8.5rem] whitespace-nowrap panel px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,.45)]', hover > labels.length / 2 ? '-translate-x-[calc(100%+12px)]' : 'translate-x-3')} style={{ left: `${(X(hover) / W) * 100}%` }}>
               <p className="text-xs font-medium text-muted">{labels[hover]}</p>
               {series.map((x) => <p key={x.name} className="mt-1 flex items-center justify-between gap-4 text-sm"><span className="inline-flex items-center gap-1.5 text-body"><span className="h-2 w-2 rounded-full" style={{ background: x.color }} />{x.name}</span><b className="font-semibold tabular-nums text-ink">{fmt(x.data[hover])}</b></p>)}
             </div>
@@ -301,8 +301,8 @@ function OrdersTable({ orders = [] }) {
       <Head title="Latest orders" href="/admin/orders" />
       {orders.length ? (
         <div className="overflow-x-auto px-3 pb-3 sm:px-4">
-          <table className="w-full min-w-[560px] text-left text-sm">
-            <thead><tr className="text-xs text-muted [&>th]:bg-raised/60 [&>th]:px-3 [&>th]:py-2.5 [&>th]:font-medium [&>th:first-child]:rounded-l-xl [&>th:last-child]:rounded-r-xl"><th>Package</th><th>Customer</th><th>Amount</th><th>Date</th><th className="text-right">Status</th></tr></thead>
+          <table className="admin-table min-w-[560px]">
+            <thead><tr><th>Package</th><th>Customer</th><th>Amount</th><th>Date</th><th className="text-right">Status</th></tr></thead>
             <tbody>
               {orders.map((o) => (
                 <tr key={o._id} className="group border-b border-line/60 last:border-0">

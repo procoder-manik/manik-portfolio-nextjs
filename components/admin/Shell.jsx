@@ -168,6 +168,8 @@ function BottomBar({ role, unread, onMenu }) {
     : [['/admin', 'Home', LayoutDashboard], ['/admin/projects', 'Projects', Briefcase], ['/admin/posts', 'Posts', PenSquare]]
   ).filter(([h]) => h === '/admin' || can(role, areaForPath(h)));
   const on = (h) => (h === '/admin' ? path === h : path.startsWith(h));
+  // Edit pages have their own Save bar at the bottom instead.
+  if (/^\/admin\/(settings\/[^/]+|[^/]+\/[^/]+)$/.test(path) && !path.startsWith('/admin/orders/')) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden" aria-label="Quick links">
       <div className="mx-auto flex max-w-md items-stretch justify-around px-2">
@@ -195,7 +197,7 @@ function Profile({ name, role }) {
         <span className="hidden text-left leading-tight sm:block"><span className="block max-w-[10rem] truncate text-sm font-semibold text-ink">{name || 'Admin'}</span><span className="text-[11px] text-muted">{ROLES[role]?.label}</span></span>
       </button>
       {open && (
-        <div className="pp-fade absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,.45)]">
+        <div className="pp-fade absolute right-0 top-12 z-50 w-60 overflow-hidden panel p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,.45)]">
           <div className="flex items-center justify-between gap-2 px-3 py-2 sm:hidden"><span className="text-sm text-muted">Light or dark</span><ThemeToggle className="h-9 w-9" cfg={{ showTones: false }} /></div>
           <Link href="/admin/account" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-body hover:bg-raised hover:text-ink"><User size={15} />My account</Link>
           <a href="/" target="_blank" rel="noopener" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-body hover:bg-raised hover:text-ink"><ExternalLink size={15} />View the website</a>

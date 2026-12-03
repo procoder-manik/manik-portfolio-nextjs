@@ -20,22 +20,22 @@ function Row({ label, info, children, className }) {
   return <div className={className}><div className="mb-1.5 flex items-center gap-1.5"><span className="text-[13px] font-medium text-ink">{label}</span>{info && <InfoTip size={13} text={info} />}</div>{children}</div>;
 }
 const Sw = ({ label, info, value, onChange }) => (
-  <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-base/50 px-3.5 py-2.5">
+  <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-line/70 bg-raised/40 px-3.5 py-2.5">
     <span className="flex items-center gap-1.5 text-[13px] font-medium text-ink">{label}{info && <InfoTip size={13} text={info} />}</span>
-    <button type="button" role="switch" aria-checked={!!value} onClick={() => onChange(!value)} className={cn('relative h-6 w-11 shrink-0 rounded-full transition', value ? 'bg-signal' : 'bg-line')}><span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', value ? 'left-[22px]' : 'left-0.5')} /></button>
+    <button type="button" role="switch" aria-checked={!!value} onClick={() => onChange(!value)} className={cn('relative h-6 w-11 shrink-0 rounded-full transition', value ? 'bg-gradient-to-r from-signal to-signal2' : 'bg-muted/30')}><span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', value ? 'left-[22px]' : 'left-0.5')} /></button>
   </label>
 );
 const Txt = ({ value, onChange, ...p }) => <input value={value ?? ''} onChange={(e) => onChange(e.target.value)} className="field py-2.5 text-sm" {...p} />;
 const Num = ({ value, onChange, ...p }) => <input type="number" step="any" value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} className="field py-2.5 text-sm" {...p} />;
 const Sel = ({ value, onChange, options, empty }) => <select value={value ?? ''} onChange={(e) => onChange(e.target.value)} className="field py-2.5 text-sm">{empty && <option value="">{empty}</option>}{options.map((o) => (Array.isArray(o) ? <option key={o[0]} value={o[0]}>{o[1]}</option> : <option key={o} value={o}>{o}</option>))}</select>;
 function Seg({ value, onChange, options }) {
-  return <div className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-base/50 p-1">{options.map(([v, l]) => <button type="button" key={v} onClick={() => onChange(v)} className={cn('rounded-lg px-3 py-1.5 text-[13px] font-medium transition', value === v ? 'bg-signal text-white' : 'text-body hover:bg-raised')}>{l}</button>)}</div>;
+  return <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-line/70 bg-raised/40 p-1">{options.map(([v, l]) => <button type="button" key={v} onClick={() => onChange(v)} className={cn('rounded-lg px-3 py-1.5 text-[13px] font-medium transition', value === v ? 'bg-signal text-white' : 'text-body hover:bg-raised')}>{l}</button>)}</div>;
 }
 function Tags({ value = [], onChange, placeholder }) {
   const [t, setT] = useState('');
   const push = () => { const v = t.trim(); if (v && !value.includes(v)) onChange([...value, v]); setT(''); };
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-base/50 p-2">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line/70 bg-raised/40 p-2">
       {value.map((v) => <span key={v} className="inline-flex items-center gap-1 rounded-full bg-raised px-2.5 py-1 text-xs text-ink">{v}<button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(value.filter((x) => x !== v))}><X size={12} /></button></span>)}
       <input value={t} onChange={(e) => setT(e.target.value)} onBlur={push} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); push(); } }} placeholder={value.length ? '' : placeholder} className="min-w-[140px] flex-1 bg-transparent px-2 py-1 text-sm text-ink outline-none" />
     </div>
@@ -96,11 +96,11 @@ export default function FormBuilder({ id }) {
 
   if (picker) return (
     <div>
-      <div className="mb-6 flex items-center gap-3"><Link href="/admin/forms" className="grid h-9 w-9 place-items-center rounded-lg border border-line hover:bg-raised" aria-label="Back"><ArrowLeft size={16} /></Link><h1 className="text-2xl font-semibold">New form</h1></div>
+      <div className="mb-6 flex items-center gap-3"><Link href="/admin/forms" className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-ink transition hover:border-signal/40" aria-label="Back"><ArrowLeft size={16} /></Link><h1 className="text-[1.6rem] font-bold tracking-tight sm:text-[1.9rem]">New form</h1></div>
       <p className="mb-4 text-sm text-muted">Start from a ready-made form or from nothing. You can change every field afterwards.</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {FORM_TEMPLATES.map((t) => (
-          <button key={t.id} onClick={() => { const base = deepMerge(FORM_DEFAULTS, JSON.parse(JSON.stringify(t.form))); setForm({ ...base, name: t.id === 'blank' ? 'Untitled form' : t.name }); setSel(base.fields?.[0]?.id || null); setPicker(false); setDirty(true); }} className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition hover:border-signal">
+          <button key={t.id} onClick={() => { const base = deepMerge(FORM_DEFAULTS, JSON.parse(JSON.stringify(t.form))); setForm({ ...base, name: t.id === 'blank' ? 'Untitled form' : t.name }); setSel(base.fields?.[0]?.id || null); setPicker(false); setDirty(true); }} className="flex items-start gap-3 panel p-4 text-left transition hover:border-signal">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-signal/15 text-signal"><Icon name={t.icon} size={18} /></span>
             <span><span className="block font-semibold text-ink">{t.name}</span><span className="block text-xs text-muted">{t.desc}</span></span>
           </button>
@@ -115,7 +115,7 @@ export default function FormBuilder({ id }) {
       <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 mb-5 border-b border-line bg-base/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Link href="/admin/forms" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line hover:bg-raised" aria-label="Back"><ArrowLeft size={16} /></Link>
+            <Link href="/admin/forms" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition hover:border-signal/40" aria-label="Back"><ArrowLeft size={16} /></Link>
             <input value={form.name} onChange={(e) => patch({ name: e.target.value })} aria-label="Form name" className="min-w-0 flex-1 bg-transparent text-xl font-semibold text-ink outline-none" placeholder="Form name" />
             {dirty && <span className="shrink-0 rounded-full bg-amber/15 px-2 py-0.5 text-xs text-amber">Unsaved</span>}
           </div>
@@ -125,8 +125,8 @@ export default function FormBuilder({ id }) {
             <button onClick={save} disabled={status.t === 'saving'} className="btn-primary btn-sm">{status.t === 'saving' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}{isNew ? 'Create' : 'Save changes'}</button>
           </div>
         </div>
-        <div className="-mb-3 mt-3 flex gap-1 overflow-x-auto">
-          {[...TABS, ['preview', 'Preview']].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={cn('shrink-0 border-b-2 px-3.5 py-2.5 text-sm font-medium transition', tab === k ? 'border-signal text-ink' : 'border-transparent text-muted hover:text-ink')}>{l}</button>)}
+        <div role="tablist" className="admin-tabs mt-3">
+          {[...TABS, ['preview', 'Preview']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className="admin-tab">{l}</button>)}
         </div>
       </div>
       {status.t === 'err' && <Notice bad>{status.msg}</Notice>}
@@ -148,7 +148,7 @@ export default function FormBuilder({ id }) {
           </aside>
 
           <section aria-label="Form fields" onDragOver={(e) => e.preventDefault()}>
-            <div className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
+            <div className="panel p-4 sm:p-6">
               <input value={form.title || ''} onChange={(e) => patch({ title: e.target.value })} placeholder="Form title (shown above the form)" className="mb-2 w-full bg-transparent text-xl font-semibold text-ink outline-none placeholder:text-muted/60" />
               <textarea value={form.description || ''} onChange={(e) => patch({ description: e.target.value })} rows={2} placeholder="Short description (optional)" className="mb-5 w-full resize-none bg-transparent text-sm text-muted outline-none placeholder:text-muted/60" />
               <div className="space-y-2">
@@ -186,7 +186,7 @@ export default function FormBuilder({ id }) {
       )}
 
       {tab === 'settings' && (
-        <div className="grid max-w-3xl gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-7">
+        <div className="grid max-w-3xl gap-5 panel p-5 sm:p-7">
           <Sw label="Form is open" info="Off: the form shows a closed message and takes no answers. Use it to stop a survey or an event sign-up." value={form.active !== false} onChange={(v) => patch({ active: v })} />
           <Row label="Submit button text" info="The words on the final button, for example Send message."><Txt value={form.settings.submitLabel} onChange={(v) => sub('settings', { submitLabel: v })} /></Row>
           <Row label="After sending" info="Show a thank-you message, or send the visitor to another page such as a thank-you page where you can track conversions."><Seg value={form.settings.successType || 'message'} onChange={(v) => sub('settings', { successType: v })} options={[['message', 'Show a message'], ['redirect', 'Go to a page']]} /></Row>
@@ -205,7 +205,7 @@ export default function FormBuilder({ id }) {
       )}
 
       {tab === 'notify' && (
-        <div className="grid max-w-3xl gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-7">
+        <div className="grid max-w-3xl gap-5 panel p-5 sm:p-7">
           <h2 className="font-semibold text-ink">Email me when someone answers</h2>
           <Sw label="Send me an email" info="You get an email with all the answers each time the form is sent." value={form.notify.enabled !== false} onChange={(v) => sub('notify', { enabled: v })} />
           {form.notify.enabled !== false && <>
@@ -225,8 +225,8 @@ export default function FormBuilder({ id }) {
       )}
 
       {tab === 'payment' && (
-        <div className="grid max-w-3xl gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-7">
-          <p className="rounded-xl border border-line bg-base/50 px-4 py-3 text-sm text-body">Take payments with this form using the methods you set up in <Link className="font-medium text-signal" href="/admin/settings/payments">Payments</Link>: bKash, Nagad, Rocket, bank transfer, cards (SSLCommerz), PayPal and Payoneer. Each payment becomes an order you can follow in Orders.</p>
+        <div className="grid max-w-3xl gap-5 panel p-5 sm:p-7">
+          <p className="rounded-2xl border border-line/70 bg-raised/40 px-4 py-3 text-sm text-body">Take payments with this form using the methods you set up in <Link className="font-medium text-signal" href="/admin/settings/payments">Payments</Link>: bKash, Nagad, Rocket, bank transfer, cards (SSLCommerz), PayPal and Payoneer. Each payment becomes an order you can follow in Orders.</p>
           <Sw label="Take payment with this form" info="On: after the visitor fills in the form, they choose a payment method and pay the total. Add a Product field, choices with prices, or a fixed amount below." value={!!pay.enabled} onChange={(v) => sub('payment', { enabled: v })} />
           {pay.enabled && <>
             <div className="grid gap-5 sm:grid-cols-3">
@@ -247,7 +247,7 @@ export default function FormBuilder({ id }) {
       )}
 
       {tab === 'style' && (
-        <div className="grid max-w-3xl gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-7">
+        <div className="grid max-w-3xl gap-5 panel p-5 sm:p-7">
           <Row label="Form style" info="Card puts the form in a bordered box. Plain has no box, which looks better inside popups and sections that already have a background."><Seg value={form.style.theme || 'card'} onChange={(v) => sub('style', { theme: v })} options={[['card', 'Card'], ['plain', 'Plain']]} /></Row>
           <Row label="Labels" info="Show the question above each field, or hide it and use only the placeholder text."><Seg value={form.style.labels || 'top'} onChange={(v) => sub('style', { labels: v })} options={[['top', 'Above fields'], ['hidden', 'Hidden (placeholder only)']]} /></Row>
           <Row label="Steps progress" info="How progress is shown on multi-step forms (forms with page breaks)."><Seg value={form.style.progress || 'bar'} onChange={(v) => sub('style', { progress: v })} options={[['bar', 'Bar'], ['dots', 'Segments']]} /></Row>
@@ -256,9 +256,9 @@ export default function FormBuilder({ id }) {
       )}
 
       {tab === 'share' && (
-        <div className="grid max-w-3xl gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-7">
+        <div className="grid max-w-3xl gap-5 panel p-5 sm:p-7">
           <Row label="Form name for links and blocks" info="A short id made from the name. It forms the form's own address. Changing it breaks old links to /forms/..."><Txt value={form.slug} onChange={(v) => patch({ slug: v.toLowerCase().replace(/[^a-z0-9-]+/g, '-') })} placeholder="auto from the name" /></Row>
-          <div className="rounded-xl border border-line bg-base/50 p-4 text-sm text-body">
+          <div className="rounded-2xl border border-line/70 bg-raised/40 p-4 text-sm text-body">
             <p className="font-semibold text-ink">Where to use this form</p>
             <ul className="mt-2 list-disc space-y-1.5 pl-5">
               <li><b>On a page:</b> in Pages, add the section <b>Form (form builder)</b> and pick this form. You can use a different form on every page.</li>
@@ -292,7 +292,7 @@ function Inspector({ f, fields, upd, usedKeys, payOn }) {
   const lines = (arr) => (arr || []).join('\n');
 
   return (
-    <div className="space-y-4 rounded-2xl border border-line bg-surface p-4">
+    <div className="space-y-4 panel p-4">
       <p className="flex items-center gap-2 text-sm font-semibold text-ink"><span className="text-signal"><Icon name={t?.icon} size={15} /></span>{t?.label}</p>
       <Row label={f.type === 'html' ? 'Name (admin only)' : 'Label'} info="The question or title people see above the field."><Txt value={f.label} onChange={(v) => upd({ label: v, ...(input && f.keyAuto !== false ? { key: keyOf(v, usedKeys) } : {}) })} /></Row>
       {['text', 'textarea', 'email', 'phone', 'number', 'url', 'select'].includes(f.type) && <Row label="Placeholder" info="Grey example text shown inside the empty field."><Txt value={f.placeholder} onChange={(v) => upd({ placeholder: v })} /></Row>}
@@ -369,7 +369,7 @@ function Inspector({ f, fields, upd, usedKeys, payOn }) {
       {!['page', 'divider'].includes(f.type) && (
         <div className="rounded-xl border border-line">
           <div className="flex items-center justify-between px-3.5 py-2.5"><span className="flex items-center gap-1.5 text-[13px] font-medium text-ink">Conditional logic<InfoTip size={13} text="Show or hide this field depending on earlier answers. Example: show Current website only when What do you need is SEO. Hidden fields are not required and are not saved." /></span>
-            <button type="button" role="switch" aria-checked={!!lg.enabled} onClick={() => setLg({ enabled: !lg.enabled, rules: lg.rules?.length ? lg.rules : [{ field: before[0]?.key || '', op: 'is', value: '' }] })} className={cn('relative h-6 w-11 rounded-full transition', lg.enabled ? 'bg-signal' : 'bg-line')}><span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', lg.enabled ? 'left-[22px]' : 'left-0.5')} /></button></div>
+            <button type="button" role="switch" aria-checked={!!lg.enabled} onClick={() => setLg({ enabled: !lg.enabled, rules: lg.rules?.length ? lg.rules : [{ field: before[0]?.key || '', op: 'is', value: '' }] })} className={cn('relative h-6 w-11 rounded-full transition', lg.enabled ? 'bg-gradient-to-r from-signal to-signal2' : 'bg-muted/30')}><span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', lg.enabled ? 'left-[22px]' : 'left-0.5')} /></button></div>
           {lg.enabled && (
             <div className="space-y-2.5 border-t border-line p-3.5">
               {!before.length && <p className="text-xs text-muted">Add a question above this field first, then you can use it in a rule.</p>}

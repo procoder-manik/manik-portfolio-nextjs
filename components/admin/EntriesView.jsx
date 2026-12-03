@@ -33,29 +33,29 @@ export default function EntriesView() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">Form answers<InfoTip size={16} text={SECTION_INFO.entries} /></h1>
-        <div className="flex flex-wrap gap-2">
-          <select value={formId} onChange={(e) => router.replace(e.target.value ? `/admin/entries?form=${e.target.value}` : '/admin/entries')} className="field w-56 py-2 text-sm" aria-label="Form">
+      <div className="admin-head mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div><h1 className="flex items-center gap-2">Form answers<InfoTip size={16} text={SECTION_INFO.entries} /></h1><p className="mt-1 text-sm text-muted">What people sent through your forms.</p></div>
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <select value={formId} onChange={(e) => router.replace(e.target.value ? `/admin/entries?form=${e.target.value}` : '/admin/entries')} className="field w-full rounded-full py-2.5 sm:w-56" aria-label="Form">
             <option value="">All forms</option>{(data?.forms || []).map((f) => <option key={f._id} value={f._id}>{f.name} ({f.entries || 0})</option>)}
           </select>
-          <label className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="field w-44 py-2 pl-9 text-sm" aria-label="Search" /></label>
+          <label className="relative min-w-0 flex-1 sm:w-48 sm:flex-none"><Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search answers" className="field w-full rounded-full py-2.5 pl-10" aria-label="Search" /></label>
           <a href={csv} className="btn-ghost btn-sm"><Download size={14} />Export CSV</a>
         </div>
       </div>
       {err && <Notice bad>{err}</Notice>}
       {data?.noDB && <Notice>Connect MongoDB to receive and store answers.</Notice>}
-      <div className="mb-4 flex flex-wrap items-center gap-1 border-b border-line">
-        {TABS.map(([k, l]) => <button key={k} onClick={() => setStatus(k)} className={cn('-mb-px border-b-2 px-3.5 py-2.5 text-sm font-medium transition', status === k ? 'border-signal text-ink' : 'border-transparent text-muted hover:text-ink')}>{l}</button>)}
-        <div className="ml-auto inline-flex gap-1 rounded-lg border border-line p-0.5">
-          <button onClick={() => setMode('table')} className={cn('inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium', mode === 'table' ? 'bg-signal text-white' : 'text-body')}><Table2 size={13} />Answers</button>
-          <button onClick={() => setMode('summary')} disabled={!form} title={form ? '' : 'Pick one form to see its summary'} className={cn('inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium disabled:opacity-40', mode === 'summary' ? 'bg-signal text-white' : 'text-body')}><BarChart3 size={13} />Summary</button>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <div role="tablist" className="admin-tabs">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => setStatus(k)} className="admin-tab">{l}</button>)}</div>
+        <div className="ml-auto inline-flex gap-1 rounded-full border border-line bg-raised/50 p-1">
+          <button onClick={() => setMode('table')} className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition', mode === 'table' ? 'bg-surface text-ink shadow-sm' : 'text-muted')}><Table2 size={13} />Answers</button>
+          <button onClick={() => setMode('summary')} disabled={!form} title={form ? '' : 'Pick one form to see its summary'} className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition disabled:opacity-40', mode === 'summary' ? 'bg-surface text-ink shadow-sm' : 'text-muted')}><BarChart3 size={13} />Summary</button>
         </div>
         {status === 'trash' && items.length > 0 && <button onClick={() => setDlg({ empty: true })} className="ml-3 text-sm text-bad hover:underline">Empty Trash</button>}
       </div>
 
       {sel.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-signal/40 bg-signal/10 px-4 py-2.5 text-sm">
+        <div className="pp-fade sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-20 mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-signal/30 bg-surface/95 px-4 py-2.5 text-sm shadow-[var(--shadow-soft)] backdrop-blur">
           <span className="font-medium text-ink">{sel.length} selected</span>
           {status === 'trash' ? <><button className="btn-ghost btn-sm" onClick={() => act(sel, 'read')}><RotateCcw size={14} />Restore</button><button className="btn-ghost btn-sm text-bad" onClick={() => setDlg({ ids: sel })}><Trash2 size={14} />Delete permanently</button></>
             : <><button className="btn-ghost btn-sm" onClick={() => act(sel, 'read')}><MailOpen size={14} />Mark read</button><button className="btn-ghost btn-sm" onClick={() => act(sel, 'starred')}><Star size={14} />Star</button><button className="btn-ghost btn-sm" onClick={() => act(sel, 'spam')}><ShieldAlert size={14} />Spam</button><button className="btn-ghost btn-sm text-bad" onClick={() => act(sel, 'trash')}><Trash2 size={14} />Trash</button></>}
@@ -65,8 +65,23 @@ export default function EntriesView() {
       {data === null && <div className="grid h-40 place-items-center text-muted"><Loader2 className="animate-spin" /></div>}
       {data && mode === 'summary' && form && <Summary form={form} items={items} />}
       {data && mode === 'table' && (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[680px] text-left text-sm">
+        <>
+        {/* Phones: one card per answer */}
+        <ul className="space-y-3 md:hidden">
+          {!items.length && <li className="panel px-6 py-12 text-center text-sm text-muted"><Inbox className="mx-auto mb-2" size={22} />No answers here yet.</li>}
+          {items.map((e) => (
+            <li key={e._id} className={cn('panel flex gap-3 p-4', sel.includes(e._id) && 'ring-2 ring-signal/40')}>
+              <input type="checkbox" aria-label="Select" checked={sel.includes(e._id)} onChange={() => setSel(sel.includes(e._id) ? sel.filter((i) => i !== e._id) : [...sel, e._id])} className="mt-1 shrink-0" />
+              <button onClick={() => { setOpen(e); if (e.status === 'new') act([e._id], 'read'); }} className="min-w-0 flex-1 text-left">
+                <span className="flex items-baseline justify-between gap-2"><span className={cn('truncate', e.status === 'new' ? 'font-semibold text-ink' : 'text-body')}>{e.name || e.email || 'Anonymous'}</span><span className="shrink-0 text-xs text-muted">{fmtDate(e.createdAt, { month: 'short', day: 'numeric' })}</span></span>
+                <span className="mt-0.5 block truncate text-xs text-muted">{e.formName}{cols[0] ? ` · ${display(cols[0], e.data?.[cols[0].key]) || ''}` : ''}</span>
+                <span className="mt-2 flex items-center gap-2"><span className={cn('rounded-full px-2.5 py-0.5 text-xs', tone[e.status])}>{e.status}</span>{e.payment?.orderNumber && <span className="rounded-full bg-good/15 px-2 py-0.5 text-[11px] text-good">{money(e.payment.amount, e.payment.currency)}</span>}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="panel hidden overflow-x-auto p-2 md:block">
+          <table className="admin-table min-w-[680px]">
             <thead className="border-b border-line text-xs text-muted"><tr><th className="w-10 px-4 py-3"><input type="checkbox" aria-label="Select all" checked={items.length > 0 && items.every((e) => sel.includes(e._id))} onChange={() => setSel(items.every((e) => sel.includes(e._id)) ? [] : items.map((e) => e._id))} className="accent-[rgb(var(--signal))]" /></th><th className="px-4 py-3 font-medium">Date</th>{!formId && <th className="px-4 py-3 font-medium">Form</th>}<th className="px-4 py-3 font-medium">From</th>{cols.map((c) => <th key={c.id} className="px-4 py-3 font-medium">{c.label}</th>)}<th className="px-4 py-3 font-medium">Status</th></tr></thead>
             <tbody className="divide-y divide-line">
               {!items.length && <tr><td colSpan={9} className="p-10 text-center text-muted"><Inbox className="mx-auto mb-2" size={22} />No answers here yet.</td></tr>}
@@ -83,12 +98,13 @@ export default function EntriesView() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <Dialog open={!!open} onClose={() => setOpen(null)} title={open ? `${open.formName}: ${open.name || open.email || 'Answer'}` : ''} wide>
         {open && (
           <div>
-            <dl className="divide-y divide-line rounded-xl border border-line">
+            <dl className="divide-y divide-line rounded-2xl border border-line">
               {Object.entries(open.data || {}).filter(([k]) => !k.endsWith('__qty')).map(([k, v]) => {
                 const f = data?.forms?.find((x) => String(x._id) === String(open.formId))?.fields?.find((x) => x.key === k);
                 const val = display(f || { type: Array.isArray(v) ? 'checkbox' : typeof v === 'object' ? 'grid' : 'text' }, v);
@@ -118,7 +134,7 @@ function Summary({ form, items }) {
   const answers = (f) => items.map((e) => e.data?.[f.key]).filter((v) => v != null && v !== '' && !(Array.isArray(v) && !v.length));
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-line bg-surface p-5"><p className="text-sm text-muted">Responses</p><p className="font-display text-4xl font-bold text-ink">{total}</p></div>
+      <div className="panel p-5"><p className="text-sm text-muted">Responses</p><p className="font-display text-4xl font-bold text-ink">{total}</p></div>
       {rows.map((f) => {
         const a = answers(f);
         let body;
@@ -130,11 +146,11 @@ function Summary({ form, items }) {
           const nums = a.map(Number).filter(Number.isFinite); const avg = nums.length ? nums.reduce((x, y) => x + y, 0) / nums.length : 0; const c = {}; nums.forEach((n) => { c[n] = (c[n] || 0) + 1; });
           body = <div><p className="mb-3 text-sm text-muted">Average <span className="font-display text-2xl font-bold text-ink">{avg.toFixed(1)}</span> from {nums.length} answers</p><div className="space-y-2">{Object.entries(c).sort((x, y) => Number(y[0]) - Number(x[0])).map(([k, n]) => <Bar key={k} label={String(k)} n={n} of={nums.length} />)}</div></div>;
         } else if (f.type === 'grid') {
-          body = <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th /> {(f.columns || []).map((c) => <th key={c} className="px-2 py-1.5 text-xs font-medium text-muted">{c}</th>)}</tr></thead><tbody>{(f.rows || []).map((r) => <tr key={r} className="border-t border-line"><th className="py-2 pr-3 text-left font-medium text-ink">{r}</th>{(f.columns || []).map((c) => <td key={c} className="px-2 py-2 text-center tabular-nums text-body">{a.filter((v) => v?.[r] === c).length}</td>)}</tr>)}</tbody></table></div>;
+          body = <div className="overflow-x-auto"><table className="admin-table"><thead><tr><th /> {(f.columns || []).map((c) => <th key={c} className="px-2 py-1.5 text-xs font-medium text-muted">{c}</th>)}</tr></thead><tbody>{(f.rows || []).map((r) => <tr key={r} className="border-t border-line"><th className="py-2 pr-3 text-left font-medium text-ink">{r}</th>{(f.columns || []).map((c) => <td key={c} className="px-2 py-2 text-center tabular-nums text-body">{a.filter((v) => v?.[r] === c).length}</td>)}</tr>)}</tbody></table></div>;
         } else {
           body = <ul className="space-y-1.5">{a.slice(0, 6).map((v, i) => <li key={i} className="rounded-lg bg-base/50 px-3 py-2 text-sm text-body">{display(f, v)}</li>)}{a.length > 6 && <li className="text-xs text-muted">and {a.length - 6} more. Export the CSV to read them all.</li>}{!a.length && <li className="text-sm text-muted">No answers yet.</li>}</ul>;
         }
-        return <div key={f.id} className="rounded-2xl border border-line bg-surface p-5"><p className="mb-3 font-semibold text-ink">{f.label}<span className="ml-2 text-xs font-normal text-muted">{a.length} answers</span></p>{body}</div>;
+        return <div key={f.id} className="panel p-5"><p className="mb-3 font-semibold text-ink">{f.label}<span className="ml-2 text-xs font-normal text-muted">{a.length} answers</span></p>{body}</div>;
       })}
     </div>
   );

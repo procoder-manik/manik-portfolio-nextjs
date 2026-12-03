@@ -101,7 +101,7 @@ export default function RichLine({ id, value, onChange, f = {} }) {
 
   return (
     <div>
-      <div className="mb-1.5 flex flex-wrap items-center gap-1 rounded-xl border border-line bg-base/50 p-1">
+      <div className="mb-1.5 flex flex-wrap items-center gap-1 rounded-2xl border border-line/70 bg-raised/40 p-1">
         <Btn title="Bold" onClick={() => fmt('bold')}><Bold size={15} /></Btn>
         <Btn title="Italic" onClick={() => fmt('italic')}><Italic size={15} /></Btn>
         <span className="mx-1 h-5 w-px bg-line" />
@@ -110,7 +110,7 @@ export default function RichLine({ id, value, onChange, f = {} }) {
         {f.defaultText && !(value || '') && <button type="button" onClick={fillDefault} className="ml-auto rounded-lg px-2.5 py-1.5 text-xs font-medium text-signal hover:bg-raised">Edit default text</button>}
       </div>
       {dlg && (
-        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-base/50 p-2">
+        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-2xl border border-line/70 bg-raised/40 p-2">
           <input autoFocus value={dlg.href} onChange={(e) => setDlg({ ...dlg, href: e.target.value })}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } if (e.key === 'Escape') setDlg(null); }}
             placeholder="https://example.com or /contact" className="field min-w-[200px] flex-1" />

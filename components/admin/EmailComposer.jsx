@@ -27,7 +27,7 @@ export default function EmailComposer({ target, defaultSubject = '', onSent, onC
     <form onSubmit={submit} className="space-y-3 rounded-2xl border border-signal/40 bg-signal/5 p-4">
       <div className="flex items-center justify-between"><p className="text-sm font-semibold text-ink">Write an email</p>{onClose && <button type="button" onClick={onClose} aria-label="Close"><X size={16} /></button>}</div>
       {aiDraft && (
-        <div className="rounded-xl border border-line bg-base/50 p-3">
+        <div className="rounded-2xl border border-line/70 bg-raised/40 p-3">
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={draft} disabled={ai.busy} className="btn-primary btn-sm">{ai.busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{ai.busy ? 'Reading and writing...' : body ? 'Write again with AI' : 'Reply with AI'}</button>
             <select value={ai.tone} onChange={(e) => setAi({ ...ai, tone: e.target.value })} aria-label="Tone" className="field w-auto py-2 text-sm"><option value="friendly">Friendly</option><option value="professional">Professional</option><option value="short">Short</option><option value="detailed">Detailed</option></select>

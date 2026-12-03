@@ -12,7 +12,7 @@ export default function ContentScore({ r, busy, onHumanize, onFixSeo, canFix }) 
   const [open, setOpen] = useState({});
   const circ = 2 * Math.PI * 34;
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
+    <div className="panel p-5">
       <div className="flex items-center gap-4">
         <svg width="84" height="84" viewBox="0 0 84 84" className="shrink-0 -rotate-90" aria-hidden>
           <circle cx="42" cy="42" r="34" fill="none" strokeWidth="8" className="stroke-line" />
@@ -34,7 +34,7 @@ export default function ContentScore({ r, busy, onHumanize, onFixSeo, canFix }) 
         {r.groups.map((g) => {
           const pct = g.got / g.max; const tone = pct >= 0.85 ? 'good' : pct >= 0.55 ? 'ok' : 'bad'; const isOpen = open[g.name] ?? tone !== 'good';
           return (
-            <div key={g.name} className="rounded-xl border border-line bg-base/40">
+            <div key={g.name} className="rounded-2xl border border-line/70 bg-raised/40">
               <button type="button" onClick={() => setOpen({ ...open, [g.name]: !isOpen })} className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-medium text-ink"><span>{g.name}</span><span className="flex items-center gap-2 text-xs"><span className={cn('tabular-nums', txt[tone])}>{Math.round(g.got)} / {g.max}</span><ChevronDown size={14} className={cn('text-muted transition', isOpen ? '' : '-rotate-90')} /></span></button>
               {isOpen && <ul className="space-y-1.5 border-t border-line px-3.5 py-3">{g.rows.map((x, i) => <li key={i} className="flex items-start gap-2.5 text-[0.84rem] text-body"><span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', dot[x.status])} /><span>{x.label}{x.status !== 'good' && <InfoTip className="ml-1 align-middle" size={12} text={x.tip} />}</span></li>)}</ul>}
             </div>

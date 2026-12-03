@@ -19,8 +19,8 @@ export function ProgressBar({ value, className = '' }) {
   return (
     <div className={className}>
       <div className="flex items-center justify-between text-sm"><span className="flex items-center gap-1.5 text-muted">Progress<InfoTip text="How far along your project is, updated by Manik as work moves forward. It reaches 100% when the project is delivered." /></span><span className="font-display font-semibold text-ink">{value}%</span></div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full bg-signal transition-[width] duration-700" style={{ width: `${value}%` }} />
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-raised" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-full rounded-full bg-gradient-to-r from-signal to-signal2 transition-[width] duration-700" style={{ width: `${value}%` }} />
       </div>
     </div>
   );
@@ -33,7 +33,7 @@ export function Steps({ status }) {
     <ol className="grid grid-cols-5 gap-2">
       {STEPS.map(([k, label], i) => (
         <li key={k} className="text-center">
-          <div className={`h-1.5 rounded-full ${i <= idx && !off ? 'bg-signal' : 'bg-line'}`} />
+          <div className={`h-1.5 rounded-full ${i <= idx && !off ? 'bg-gradient-to-r from-signal to-signal2' : 'bg-line'}`} />
           <p className={`mt-2.5 text-[11px] leading-tight sm:text-sm ${i <= idx && !off ? 'text-ink' : 'text-muted'}`}>{label}</p>
         </li>
       ))}
@@ -45,7 +45,7 @@ export function OrderCard({ o }) {
   const last = [...(o.updates || [])].sort((a, b) => new Date(b.at) - new Date(a.at))[0];
   const showBar = ['paid', 'in_progress', 'completed'].includes(o.status);
   return (
-    <Link href={`/account/orders/${o.number}`} className="card group block p-5 transition hover:border-signal/50 sm:p-6">
+    <Link href={`/account/orders/${o.number}`} className="card tex-soft group block p-5 transition hover:-translate-y-0.5 hover:border-signal/50 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm text-muted">{o.number} · {fmtDate(o.createdAt, { month: 'short', day: 'numeric', year: 'numeric' })}</p>

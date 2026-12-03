@@ -15,9 +15,10 @@ export default function Dialog({ open, title, children, onClose, wide }) {
   }, [open, onClose]);
   if (!open || !mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-black/60 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-line bg-surface shadow-2xl ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-        <div className="flex items-center justify-between border-b border-line px-5 py-4"><h3 className="font-semibold text-ink">{title}</h3><button onClick={onClose} aria-label="Close" className="text-muted hover:text-ink"><X size={18} /></button></div>
+    <div className="admin fixed inset-0 z-[90] flex items-end justify-center bg-[#070c1e]/60 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+      {/* Phones: a sheet that slides up from the bottom; larger screens: a centred card. */}
+      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`sheet-in max-h-[88vh] w-full overflow-y-auto rounded-t-[28px] border border-line/70 bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-3xl sm:pb-0 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line/70 bg-surface/95 px-5 py-4 backdrop-blur"><span className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-line sm:hidden" /><h3 className="font-semibold text-ink">{title}</h3><button onClick={onClose} aria-label="Close" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-muted hover:text-ink"><X size={17} /></button></div>
         <div className="p-5">{children}</div>
       </div>
     </div>,
@@ -33,8 +34,8 @@ export function DeleteDialog({ open, onClose, name, singular = 'item', canDraft,
   const run = async (fn) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
   const what = count > 1 ? `${count} ${singular}s` : `"${name || singular}"`;
   const Opt = ({ icon: I, title, text, tone, onClick }) => (
-    <button type="button" disabled={busy} onClick={onClick} className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition hover:border-signal disabled:opacity-60 ${tone === 'bad' ? 'border-bad/40 hover:border-bad' : 'border-line'}`}>
-      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${tone === 'bad' ? 'bg-bad/15 text-bad' : 'bg-signal/15 text-signal'}`}><I size={17} /></span>
+    <button type="button" disabled={busy} onClick={onClick} className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition hover:border-signal disabled:opacity-60 ${tone === 'bad' ? 'border-bad/40 hover:border-bad' : 'border-line'}`}>
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${tone === 'bad' ? 'bg-bad/15 text-bad' : 'bg-signal/15 text-signal'}`}><I size={17} /></span>
       <span><span className="block text-sm font-semibold text-ink">{title}</span><span className="block text-xs text-muted">{text}</span></span>
     </button>
   );

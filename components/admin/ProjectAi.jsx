@@ -199,7 +199,7 @@ export function ProjectAiWizard({ open, onClose, doc, isNew, onApply }) {
       ) : (
         <div className="space-y-5">
           <p className="flex items-center gap-2 text-sm text-good"><CheckCircle2 size={16} />Ready. Check it, then put it in the form.{out.via && <span className="text-muted"> ({out.via})</span>}</p>
-          <div className="rounded-xl border border-line bg-base/40 p-4">
+          <div className="rounded-2xl border border-line/70 bg-raised/40 p-4">
             <div className="flex items-start gap-3">{P.accent && <span className="mt-1 h-5 w-5 shrink-0 rounded-md border border-line" style={{ background: P.accent }} title={`Accent ${P.accent}`} />}<div className="min-w-0"><p className="font-display text-xl font-semibold text-ink">{P.title}</p><p className="text-xs text-muted">/portfolio/{P.slug} · {P.industry || 'industry not found'} · {P.platformType === 'custom' ? 'Custom code' : P.cms}</p></div></div>
             <p className="mt-3 text-sm text-body">{P.summary}</p>
             <div className="mt-3 flex flex-wrap gap-1.5">{P.services.map((s) => <Chip key={s}>{s}</Chip>)}{P.technologies.map((s) => <Chip key={s}>{s}</Chip>)}</div>
@@ -258,7 +258,7 @@ export function BannerBox({ doc, setDoc }) {
           {v.description && <p className="text-sm text-body"><b className="text-ink">What the AI sees:</b> {v.description}</p>}
           <p className="text-sm text-body"><b className="text-ink">Text on the banner:</b> {v.onImageText?.headline}{v.onImageText?.sub ? ` / ${v.onImageText.sub}` : ''} <span className="text-muted">· File name: {v.fileName || 'banner.jpg'} · Size: {v.size || '1600 x 840'}</span></p>
           {v.prompts.map((p, i) => (
-            <div key={i} className="rounded-xl border border-line bg-base/50 p-4">
+            <div key={i} className="rounded-2xl border border-line/70 bg-raised/40 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-ink">{i + 1}. {p.label} <span className="font-normal text-muted">· {p.tool}</span></p><CopyBtn text={p.prompt} label="Copy prompt" /></div>
               {p.attach && <p className="mt-1 text-xs text-amber">Attach your screenshot to the chat together with this prompt.</p>}
               <p className="mt-2 whitespace-pre-wrap text-sm text-body">{p.prompt}</p>

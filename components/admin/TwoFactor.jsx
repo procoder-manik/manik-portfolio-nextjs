@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ShieldCheck, ShieldOff, Copy, Download, KeyRound, Loader2 } from 'lucide-react';
 import { api } from '@/components/admin/api';
 
-const Card = ({ children }) => <div className="mt-8 rounded-2xl border border-line bg-surface p-6">{children}</div>;
+const Card = ({ children }) => <div className="mt-8 panel p-6">{children}</div>;
 const Err = ({ msg }) => (msg ? <p role="alert" className="text-sm text-bad">{msg}</p> : null);
 const Pass = () => <div><label className="label" htmlFor="tf-pass">Current password</label><input id="tf-pass" name="password" type="password" required autoComplete="current-password" className="field" /></div>;
 const Code = ({ label = 'Code from the app (or a backup code)' }) => <div><label className="label" htmlFor="tf-code">{label}</label><input id="tf-code" name="code" required autoComplete="one-time-code" spellCheck={false} className="field font-mono tracking-widest" /></div>;
@@ -66,7 +66,7 @@ export default function TwoFactor() {
       {mode === 'codes' && (
         <div className="mt-5 space-y-4">
           <p className="text-sm text-body"><b className="text-ink">Save these backup codes now.</b> They are shown only once. Each works one time if you lose your phone. Keep them somewhere safe, away from your phone.</p>
-          <ul className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-base/50 p-4 font-mono text-sm text-ink">{codes.map((c) => <li key={c}>{c}</li>)}</ul>
+          <ul className="grid grid-cols-2 gap-2 rounded-2xl border border-line/70 bg-raised/40 p-4 font-mono text-sm text-ink">{codes.map((c) => <li key={c}>{c}</li>)}</ul>
           <div className="flex flex-wrap gap-2"><button type="button" className="btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(text)}><Copy size={14} />Copy</button><button type="button" className="btn-ghost btn-sm" onClick={download}><Download size={14} />Download</button></div>
           <label className="flex items-center gap-2 text-sm text-body"><input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="h-4 w-4 accent-[rgb(var(--signal))]" />I saved these codes</label>
           <button className="btn-primary btn-sm" disabled={!saved} onClick={() => { setCodes([]); setMode('idle'); }}>Done</button>

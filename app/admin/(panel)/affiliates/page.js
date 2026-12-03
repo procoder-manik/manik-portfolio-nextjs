@@ -29,14 +29,14 @@ export default function Affiliates() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">Referrals and affiliates<InfoTip size={16} text="Approve affiliates, pay their payout requests and see every reward earned through referral and affiliate links." /></h1>
+        <h1 className="flex items-center gap-2 text-[1.6rem] font-bold tracking-tight sm:text-[1.9rem]">Referrals and affiliates<InfoTip size={16} text="Approve affiliates, pay their payout requests and see every reward earned through referral and affiliate links." /></h1>
         <Link href="/admin/settings/referrals" className="btn-ghost btn-sm"><Settings size={14} />Program settings</Link>
       </div>
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {[['Referral program', s.referral?.enabled, s.referral?.rewardMode === 'coupon' ? `Reward: coupon ${s.referral?.rewardCoupon || '(not chosen)'}` : `Reward: ${s.referral?.rate}% as store credit`, 'Customers share a link. When a friend orders and pays, the customer gets store credit or a coupon for their next order. Good for happy clients who are not marketers.'],
           ['Affiliate program', s.affiliate?.enabled, `${s.affiliate?.rate}% commission, ${s.affiliate?.holdDays} day hold`, 'Approved partners share a link and earn cash commission on paid orders, paid out on request. Good for agencies, bloggers and freelancers who send clients regularly.'],
           ['Coupons at checkout', s.coupons?.enabled !== false, 'Manage codes in Shop > Coupons', 'Shows a coupon box at checkout so buyers can use codes you create.']].map(([k, on, sub, tip]) => (
-          <div key={k} className="rounded-2xl border border-line bg-surface p-4">
+          <div key={k} className="panel p-4">
             <p className="flex items-center justify-between text-sm font-medium"><span className="flex items-center gap-1.5">{k}<InfoTip text={tip} /></span><span className={cn('rounded-full px-2 py-0.5 text-xs', on ? 'bg-good/15 text-good' : 'bg-raised text-muted')}>{on ? 'On' : 'Off'}</span></p>
             <p className="mt-1 text-xs text-muted">{sub}</p>
           </div>
@@ -56,7 +56,7 @@ export default function Affiliates() {
           {data.affiliates.map((a) => {
             const st = a.affiliate?.status; const link = a.refCode ? `${location.origin}/?ref=${a.refCode}` : '';
             return (
-              <div key={a._id} className="rounded-2xl border border-line bg-surface p-5">
+              <div key={a._id} className="panel p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
                     {a.avatar ? <img src={a.avatar} alt="" className="h-10 w-10 rounded-full object-cover" /> : <span className="grid h-10 w-10 place-items-center rounded-full bg-raised font-semibold">{(a.name || a.email)[0]?.toUpperCase()}</span>}
@@ -84,8 +84,8 @@ export default function Affiliates() {
       )}
 
       {tab === 'payouts' && (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[720px] text-left text-sm">
+        <div className="panel overflow-x-auto p-2">
+          <table className="admin-table min-w-[720px]">
             <thead className="border-b border-line text-xs text-muted"><tr><th className="px-4 py-3">Affiliate</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Send to</th><th className="px-4 py-3">Requested</th><th className="px-4 py-3">Status</th><th className="px-4 py-3" /></tr></thead>
             <tbody className="divide-y divide-line">
               {!data.payouts.length && <tr><td colSpan={6} className="p-8 text-center text-muted">No payout requests yet.</td></tr>}
@@ -107,8 +107,8 @@ export default function Affiliates() {
       )}
 
       {tab === 'ledger' && (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[720px] text-left text-sm">
+        <div className="panel overflow-x-auto p-2">
+          <table className="admin-table min-w-[720px]">
             <thead className="border-b border-line text-xs text-muted"><tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Earned by</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Order</th><th className="px-4 py-3">Reward</th><th className="px-4 py-3">Status</th><th className="px-4 py-3" /></tr></thead>
             <tbody className="divide-y divide-line">
               {!data.commissions.length && <tr><td colSpan={7} className="p-8 text-center text-muted">Rewards appear here when a referred order is paid.</td></tr>}

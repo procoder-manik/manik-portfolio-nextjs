@@ -44,20 +44,25 @@ export default async function AccountHome(props) {
       )}
 
       <div>
-        <h1 className="font-display text-[clamp(2rem,4vw,2.8rem)] font-bold tracking-[-0.03em]">Hi, {first}</h1>
-        <p className="mt-2 text-lg text-muted">{active.length ? `You have ${active.length} project${active.length > 1 ? 's' : ''} in progress.` : orders.length ? 'Here is everything you have ordered so far.' : 'Nothing ordered yet. When you buy a package it shows up here with live progress.'}</p>
+        <h1 className="font-display text-[clamp(1.7rem,4vw,2.6rem)] font-bold tracking-[-0.03em]">Hi, {first}</h1>
+        <p className="mt-1.5 text-base text-muted sm:text-lg">{active.length ? `You have ${active.length} project${active.length > 1 ? 's' : ''} in progress.` : orders.length ? 'Here is everything you have ordered so far.' : 'Nothing ordered yet. When you buy a package it shows up here with live progress.'}</p>
       </div>
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(([k, v, tip]) => <div key={k} className="card p-5"><dt className="flex items-center gap-1.5 text-sm text-muted">{k}<InfoTip text={tip} /></dt><dd className="mt-2 truncate font-display text-2xl font-bold text-ink sm:text-3xl">{v}</dd></div>)}
+        {stats.map(([k, v, tip], i) => (
+          <div key={k} className={i === 0 ? 'tex tex-signal rounded-[24px] p-4 sm:p-5' : 'card tex-soft p-4 sm:p-5'}>
+            <dt className={`flex items-center gap-1.5 text-xs sm:text-sm ${i === 0 ? 'text-white/85' : 'text-muted'}`}>{k}<InfoTip text={tip} /></dt>
+            <dd className={`mt-2 truncate font-display text-[1.6rem] font-bold sm:text-3xl ${i === 0 ? 'text-white' : 'text-ink'}`}>{v}</dd>
+          </div>
+        ))}
       </dl>
 
       {waiting.length > 0 && (
         <section>
           <h2 className="flex items-center gap-2 text-xl font-semibold">Needs your attention<InfoTip text="Orders waiting for you, usually a payment. Click Complete payment to see the account details and send your transaction ID." /></h2>
-          <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+          <ul className="mt-4 space-y-3">
             {waiting.map((o) => (
-              <li key={o.number} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <li key={o.number} className="card flex flex-col gap-3 border-l-4 border-l-amber p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div><p className="font-medium text-ink">{o.package?.name} <span className="text-muted">· {o.number}</span></p>
                   <p className="text-sm text-muted">{o.status === 'verifying' ? `Payment ${o.payment?.transactionId || ''} is being checked. Nothing to do.` : o.status === 'failed' ? 'The payment did not go through.' : `Placed ${fmtDate(o.createdAt, { month: 'short', day: 'numeric' })}, ${money(o.amount, o.currency)} to pay.`}</p></div>
                 {o.status !== 'verifying' ? <a href={`/order/${o.number}?t=${o.token}`} className="btn-primary btn-sm shrink-0">Complete payment <ArrowRight size={15} /></a> : <Link href={`/account/orders/${o.number}`} className="btn-ghost btn-sm shrink-0">View</Link>}
@@ -70,11 +75,11 @@ export default async function AccountHome(props) {
       <section>
         <div className="flex items-end justify-between gap-4"><h2 className="flex items-center gap-2 text-xl font-semibold">Ongoing projects<InfoTip text="Paid projects in progress. Open one to see the progress bar, updates from Manik, shared files and the expected delivery date." /></h2>{orders.length > 0 && <Link href="/account/orders" className="text-sm font-medium text-signal hover:underline">All orders</Link>}</div>
         {active.length ? <div className="mt-4 grid gap-4 md:grid-cols-2">{active.map((o) => <OrderCard key={o.number} o={o} />)}</div>
-          : <p className="mt-4 rounded-2xl border border-dashed border-line p-6 text-muted">No project is running right now.{done.length ? ' Your finished projects are under Orders.' : ''}</p>}
+          : <p className="mt-4 rounded-[24px] border border-dashed border-line p-6 text-muted">No project is running right now.{done.length ? ' Your finished projects are under Orders.' : ''}</p>}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <section className="card p-6">
+        <section className="card p-5 sm:p-6">
           <div className="flex items-end justify-between gap-4"><h2 className="text-lg font-semibold">Recent messages</h2><Link href="/account/messages" className="text-sm font-medium text-signal hover:underline">Open messages</Link></div>
           {messages.length ? (
             <ul className="mt-4 divide-y divide-line">
@@ -87,7 +92,7 @@ export default async function AccountHome(props) {
             </ul>
           ) : <p className="mt-4 text-sm text-muted">No messages yet. Questions about an order or a new idea? Write to me from Messages.</p>}
         </section>
-        <section className="card p-6">
+        <section className="card p-5 sm:p-6">
           <h2 className="text-lg font-semibold">Quick links</h2>
           <div className="mt-4 grid gap-2">
             <Link href="/pricing" className="btn-ghost btn-sm justify-start"><Package size={15} />Browse packages</Link>
@@ -108,5 +113,5 @@ export default async function AccountHome(props) {
 }
 
 function Banner({ tone, icon: I, children }) {
-  return <p className={`flex items-center gap-3 rounded-2xl border px-5 py-4 text-sm ${tone === 'good' ? 'border-good/40 bg-good/10 text-good' : 'border-bad/40 bg-bad/10 text-bad'}`}><I size={18} className="shrink-0" />{children}</p>;
+  return <p className={`flex items-center gap-3 rounded-[20px] border px-5 py-4 text-sm ${tone === 'good' ? 'border-good/30 bg-good/10 text-good' : 'border-bad/30 bg-bad/10 text-bad'}`}><I size={18} className="shrink-0" />{children}</p>;
 }

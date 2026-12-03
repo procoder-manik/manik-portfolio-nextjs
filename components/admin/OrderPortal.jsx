@@ -49,7 +49,7 @@ export default function OrderPortal({ o, onChange, say }) {
   const updates = (o.updates || []).map((x, i) => ({ ...x, i })).reverse();
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-6">
+    <section className="panel p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-semibold"><UserRoundCheck size={17} className="text-signal" />Customer portal<InfoTip text="Everything in this box is what the customer sees on this order in their account (My account > Orders). Use it to keep them informed without long email threads." /></h2>
         <span className="text-xs text-muted">{o.customerId ? 'Linked to a customer account' : 'Not linked to an account yet. They still see it after confirming this email.'}</span>

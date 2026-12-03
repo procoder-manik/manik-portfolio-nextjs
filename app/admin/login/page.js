@@ -18,9 +18,9 @@ function LoginForm() {
     setErr(j.error || 'Sign-in failed.'); setBusy(false);
   }
   if (ticket) return (
-    <form onSubmit={submit} className="w-full max-w-sm rounded-[24px] border border-line bg-surface p-8">
-      <span className="grid h-11 w-11 place-items-center rounded-xl bg-signal text-white"><ShieldCheck size={20} /></span>
-      <h1 className="mt-6 text-2xl font-semibold">Two-step verification</h1>
+    <form onSubmit={submit} className="pp-fade w-full max-w-sm rounded-[28px] border border-white/10 bg-surface p-7 shadow-[0_40px_100px_-30px_rgba(0,0,0,.7)] sm:p-8">
+      <span className="tex tex-blue grid h-12 w-12 place-items-center rounded-2xl"><ShieldCheck size={20} /></span>
+      <h1 className="mt-6 text-[1.7rem] font-bold tracking-tight">Two-step verification</h1>
       <p className="mt-1 text-sm text-muted">Open your authenticator app and enter the 6-digit code. Lost your phone? Enter one of your backup codes instead.</p>
       <div className="mt-8"><label className="label" htmlFor="code">Code</label><input id="code" name="code" required autoFocus autoComplete="one-time-code" inputMode="text" spellCheck={false} placeholder="123456" className="field text-center font-mono text-lg tracking-widest" /></div>
       {err && <p role="alert" className="mt-4 text-sm text-bad">{err}</p>}
@@ -29,10 +29,10 @@ function LoginForm() {
     </form>
   );
   return (
-    <form onSubmit={submit} className="w-full max-w-sm rounded-[24px] border border-line bg-surface p-8">
-      <span className="grid h-11 w-11 place-items-center rounded-xl bg-signal font-display font-bold text-white">MH</span>
-      <h1 className="mt-6 text-2xl font-semibold">Sign in to the admin</h1>
-      <p className="mt-1 text-sm text-muted">Manage projects, posts, packages and orders.</p>
+    <form onSubmit={submit} className="pp-fade w-full max-w-sm rounded-[28px] border border-white/10 bg-surface p-7 shadow-[0_40px_100px_-30px_rgba(0,0,0,.7)] sm:p-8">
+      <span className="tex tex-blue grid h-12 w-12 place-items-center rounded-2xl font-display font-bold">MH</span>
+      <h1 className="mt-6 text-[1.7rem] font-bold tracking-tight">Welcome back</h1>
+      <p className="mt-1 text-sm text-muted">Sign in to manage your site, orders, messages and leads.</p>
       <div className="mt-8 space-y-4">
         <div><label className="label" htmlFor="email">Email</label><input id="email" name="email" type="email" required autoComplete="username" className="field" /></div>
         <div><label className="label" htmlFor="password">Password</label><input id="password" name="password" type="password" required autoComplete="current-password" className="field" /></div>
@@ -44,5 +44,6 @@ function LoginForm() {
 }
 
 export default function Login() {
-  return <main className="grid-paper grid min-h-screen place-items-center p-6"><Suspense><LoginForm /></Suspense></main>;
+  // Deep navy backdrop like the admin menu, with the sign-in card floating on it.
+  return <main className="admin admin-nav grid min-h-[100dvh] place-items-center px-4 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]"><Suspense><LoginForm /></Suspense></main>;
 }
