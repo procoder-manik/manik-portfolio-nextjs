@@ -1,13 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Sparkles, Brain, Newspaper, HelpCircle, ClipboardList, MessageSquareText, Megaphone, ArrowRightLeft, SearchCheck, Unlink, UserCog, Bell, Trophy, Users, UserRoundCheck, TicketPercent, Handshake, Gift, AppWindow, Plug, PanelsTopLeft, MailCheck, LayoutDashboard, Briefcase, PenSquare, Tags, Layers, Package, ShoppingBag, Inbox, FileText, Image, Home, User, Settings, CreditCard, ScrollText, LogOut, ExternalLink, Menu, X, MapPin, Globe2, Send, ShieldCheck, Rocket } from 'lucide-react';
-import { ThemeToggle } from '@/components/site/Header';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Sparkles, Brain, Newspaper, HelpCircle, ClipboardList, MessageSquareText, Megaphone, ArrowRightLeft, SearchCheck, Unlink, UserCog, Bell, Trophy, Users, UserRoundCheck, TicketPercent, Handshake, Gift, AppWindow, Plug, PanelsTopLeft, MailCheck, LayoutDashboard, Briefcase, PenSquare, Tags, Layers, Package, ShoppingBag, Inbox, FileText, Image, Home, User, Settings, CreditCard, ScrollText, ExternalLink, X, MapPin, Globe2, Send, ShieldCheck, Rocket, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { can, areaForPath, ROLES } from '@/lib/roles';
+import { can, areaForPath } from '@/lib/roles';
 
-const NAV = [
+export const NAV = [
   ['Overview', [['/admin', 'Dashboard', LayoutDashboard]]],
   ['Content', [['/admin/projects', 'Portfolio', Briefcase], ['/admin/case-studies', 'Case studies', Trophy], ['/admin/service-areas', 'Service areas', MapPin], ['/admin/area-categories', 'Area locations', Globe2], ['/admin/posts', 'Blog posts', PenSquare], ['/admin/categories', 'Categories', Tags], ['/admin/pages', 'Pages', FileText], ['/admin/landings', 'Landing pages', Rocket], ['/admin/apps', 'Products', AppWindow], ['/admin/media', 'Media', Image]]],
   ['AI', [['/admin/ai-writer', 'AI writer', Sparkles], ['/admin/ai-news', 'AI news', Newspaper], ['/admin/ai-iq', 'AI IQ (chatbot brain)', Brain], ['/admin/knowledge', 'Taught answers', HelpCircle]]],
@@ -17,36 +16,62 @@ const NAV = [
   ['Site', [['/admin/settings/home', 'Home page', Home], ['/admin/settings/resume', 'Resume', ScrollText], ['/admin/settings/site', 'Site and contact', Settings], ['/admin/settings/navigation', 'Header and footer', PanelsTopLeft], ['/admin/settings/popups', 'Popup rules', Megaphone], ['/admin/settings/payments', 'Payments', CreditCard], ['/admin/settings/referrals', 'Referral settings', Gift], ['/admin/settings/email', 'Emails', MailCheck], ['/admin/settings/integrations', 'Analytics and integrations', Plug], ['/admin/users', 'Users', UserCog], ['/admin/site-health', 'Site health', ShieldCheck], ['/admin/account', 'Account', User]]],
 ];
 
-export default function Sidebar({ role = 'administrator', name = '' }) {
-  const path = usePathname(); const router = useRouter(); const [open, setOpen] = useState(false);
-  const active = (h) => (h === '/admin' ? path === h : path.startsWith(h));
-  const logout = async () => { await fetch('/api/admin/auth', { method: 'DELETE' }); router.replace('/admin/login'); };
+/* The admin menu: a deep navy panel in both light and dark mode. Each group folds away; the folded groups are
+   remembered on this device, and the group holding the open page always stays open. */
+export default function Sidebar({ role = 'administrator', open = false, onClose }) {
+  const path = usePathname();
+  const [shut, setShut] = useState({});
+  useEffect(() => { try { setShut(JSON.parse(localStorage.getItem('admin-nav-shut') || '{}')); } catch {} }, []);
+  const toggle = (g) => setShut((s) => { const n = { ...s, [g]: !s[g] }; try { localStorage.setItem('admin-nav-shut', JSON.stringify(n)); } catch {} return n; });
+  const active = (h) => (h === '/admin' ? path === h : path === h || path.startsWith(`${h}/`));
   return (
     <>
-      <button onClick={() => setOpen(true)} className="fixed left-4 top-4 z-40 grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface lg:hidden" aria-label="Open menu"><Menu size={18} /></button>
-      {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)} />}
-      <aside className={cn('fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-surface transition-transform lg:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
-        <div className="flex items-center justify-between px-5 py-5">
-          <Link href="/admin" className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-signal font-display text-sm font-bold text-white">MH</span><span className="font-display font-semibold text-ink">Admin</span></Link>
-          <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
+      {open && <div className="fixed inset-0 z-40 bg-[#070c1e]/60 backdrop-blur-sm lg:hidden" onClick={onClose} />}
+      <aside className={cn('admin-nav fixed inset-y-0 left-0 z-50 flex w-[268px] flex-col text-white/75 transition-transform duration-300 ease-out lg:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
+        <div className="flex items-center justify-between px-5 pb-4 pt-5">
+          <Link href="/admin" onClick={onClose} className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#06b6d4] font-display text-sm font-bold text-white shadow-[0_10px_24px_-10px_#2563eb]">MH</span>
+            <span><span className="block font-display text-[1.05rem] font-semibold leading-tight text-white">Manik Hossain</span><span className="text-xs text-white/45">Admin panel</span></span>
+          </Link>
+          <button className="grid h-9 w-9 place-items-center rounded-xl text-white/60 hover:bg-white/10 lg:hidden" onClick={onClose} aria-label="Close menu"><X size={18} /></button>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 pb-4">
-          {NAV.map(([g, all]) => { const items = all.filter(([h]) => can(role, areaForPath(h))); return !items.length ? null : (
-            <div key={g} className="mb-4">
-              <p className="px-3 pb-1.5 text-xs font-medium text-muted">{g}</p>
-              {items.map(([h, l, I]) => (
-                <Link key={h} href={h} onClick={() => setOpen(false)} className={cn('flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition', active(h) ? 'bg-signal/15 font-medium text-ink' : 'text-body hover:bg-raised hover:text-ink')}>
-                  <I size={16} className={active(h) ? 'text-signal' : 'text-muted'} />{l}
-                </Link>
-              ))}
-            </div>
-          ); })}
+        <nav className="admin-scroll flex-1 overflow-y-auto px-3 pb-4">
+          {NAV.map(([g, all]) => {
+            const items = all.filter(([h]) => can(role, areaForPath(h)));
+            if (!items.length) return null;
+            const here = items.some(([h]) => active(h));
+            const closed = shut[g] && !here && g !== 'Overview';
+            return (
+              <div key={g} className="mb-2">
+                {g !== 'Overview' && (
+                  <button type="button" onClick={() => toggle(g)} aria-expanded={!closed} className="flex w-full items-center justify-between rounded-lg px-3 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40 hover:text-white/70">
+                    {g}<ChevronDown size={13} className={cn('transition-transform duration-300', closed && '-rotate-90')} />
+                  </button>
+                )}
+                <div className={cn('grid transition-[grid-template-rows] duration-300 ease-out', closed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]')}>
+                  <div className="overflow-hidden">
+                    {items.map(([h, l, I]) => {
+                      const on = active(h);
+                      return (
+                        <Link key={h} href={h} onClick={onClose} aria-current={on ? 'page' : undefined}
+                          className={cn('group mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2 text-[0.9rem] transition duration-200',
+                            on ? 'bg-gradient-to-r from-[#2563eb] to-[#1d8fe8] font-medium text-white shadow-[0_10px_24px_-12px_#2563eb]' : 'hover:bg-white/[.07] hover:text-white')}>
+                          <I size={17} className={cn('shrink-0 transition', on ? 'text-white' : 'text-white/45 group-hover:text-white/80')} />
+                          <span className="truncate">{l}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </nav>
-        <p className="truncate border-t border-line px-5 pt-3 text-xs text-muted">{name ? `${name}, ` : ''}{ROLES[role]?.label}</p>
-        <div className="flex items-center gap-2 p-3">
-          <a href="/" target="_blank" className="btn-ghost btn-sm flex-1"><ExternalLink size={14} />View site</a>
-          <ThemeToggle className="h-9 w-9" up cfg={{ showTones: false }} />
-          <button onClick={logout} className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted hover:text-bad" aria-label="Sign out" title="Sign out"><LogOut size={15} /></button>
+        <div className="p-3">
+          <a href="/" target="_blank" rel="noopener" className="tex tex-blue flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-sm font-semibold">
+            <span><span className="block">View the website</span><span className="text-xs font-normal text-white/75">Opens in a new tab</span></span>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-white/20 ring-1 ring-white/30"><ExternalLink size={15} /></span>
+          </a>
         </div>
       </aside>
     </>

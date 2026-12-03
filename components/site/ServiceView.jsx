@@ -26,14 +26,14 @@ export function fromPrice(f) {
 /* A service card (Home and /services). The whole card opens the service page. */
 export function ServiceCard({ s, i = 0 }) {
   const accent = full(s.accent) ? s.accent : null;
-  const tint = accent ? { '--sa': accent } : undefined;
+  const tint = accent ? { '--sa': accent, '--ta': accent } : undefined;
   return (
     <Link href={`/services/${s.slug}`} style={tint}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-line bg-surface p-7 transition duration-500 hover:-translate-y-1.5 hover:border-[color:var(--sa,rgb(var(--signal)))] hover:shadow-[0_40px_80px_-40px_var(--sa,rgb(var(--signal)))] sm:p-8">
+      className="tex-soft group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-line bg-surface p-7 shadow-[var(--shadow-soft)] transition duration-500 hover:-translate-y-1.5 hover:border-[color:var(--sa,rgb(var(--signal)))] hover:shadow-[0_40px_80px_-40px_var(--sa,rgb(var(--signal)))] sm:p-8">
       <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-0 blur-3xl transition duration-700 group-hover:opacity-40" style={{ background: accent || 'rgb(var(--signal))' }} />
       <div className="relative flex items-start justify-between gap-4">
         <span className="grid h-14 w-14 place-items-center rounded-2xl text-white shadow-[0_14px_30px_-12px_var(--sa,rgb(var(--signal)))] transition duration-500 group-hover:scale-105"
-          style={{ background: accent ? `linear-gradient(135deg, ${accent}, ${accent}b3)` : 'linear-gradient(135deg, rgb(var(--signal)), #7c5cff)' }}>
+          style={{ background: accent ? `linear-gradient(135deg, ${accent}, ${accent}b3)` : 'linear-gradient(135deg, rgb(var(--signal)), rgb(var(--signal-2)))' }}>
           <Icon name={s.icon || 'Layout'} size={24} />
         </span>
         <span className={cn('pt-1 text-muted/70', MONO)}>{String(i + 1).padStart(2, '0')}</span>

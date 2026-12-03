@@ -2,20 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Default palette: brand blue fading into cyan, deep navy text, a soft blue-grey canvas and white cards.
+   --signal-2 is the second colour of every gradient (cyan for the blue tone, the same colour for the other tones). */
 :root, [data-theme='dark'] {
   color-scheme: dark;
-  --base: 18 19 23; --surface: 29 30 36; --raised: 43 45 53; --line: 60 63 73;
-  --ink: 245 245 247; --body: 209 209 214; --muted: 152 152 157;
-  --signal: 10 132 255; --amber: 255 159 10; --good: 48 209 88; --bad: 255 69 58;
+  --base: 7 12 30; --surface: 14 22 48; --raised: 23 34 68; --line: 36 50 92;
+  --ink: 241 245 255; --body: 198 207 226; --muted: 140 153 182;
+  --signal: 59 130 246; --signal-2: 34 211 238; --amber: 251 191 36; --good: 52 211 153; --bad: 248 113 113;
   --grid: 255 255 255; --on-signal: 255 255 255;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / .25), 0 14px 34px -18px rgb(0 0 0 / .6);
 }
 [data-theme='light'] {
   color-scheme: light;
-  --base: 245 245 247; --surface: 255 255 255; --raised: 235 235 240; --line: 220 220 226;
-  --ink: 29 29 31; --body: 66 66 69; --muted: 110 110 115;
-  --signal: 0 113 227; --amber: 177 99 0; --good: 36 138 61; --bad: 215 0 21;
-  --grid: 12 21 38;
+  --base: 243 246 251; --surface: 255 255 255; --raised: 236 241 249; --line: 228 234 243;
+  --ink: 15 27 61; --body: 71 85 105; --muted: 100 116 139;
+  --signal: 37 99 235; --signal-2: 6 182 212; --amber: 217 119 6; --good: 5 150 105; --bad: 220 38 38;
+  --grid: 15 27 61;
+  --shadow-soft: 0 1px 2px rgb(15 27 61 / .04), 0 10px 30px -14px rgb(var(--signal) / .2);
 }
+[data-tone]:not([data-tone='blue']) { --signal-2: var(--signal); }
 
 /* Colour tones: a complete palette for each, in dark and light. The visitor (or the site default) picks one with data-tone. */
 [data-theme='dark'][data-tone='indigo'] { --base: 14 16 36; --surface: 20 23 48; --raised: 29 33 66; --line: 46 51 92; --signal: 129 140 248; }
@@ -53,12 +58,12 @@
   .lede { @apply text-muted; font-size: 1.125rem; max-width: 34rem; }
 
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[0.95rem] font-semibold transition duration-300 ease-out disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-primary { @apply btn bg-signal hover:brightness-110; color: rgb(var(--on-signal)); box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 8px 24px -10px rgb(var(--signal) / .55); }
+  .btn-primary { @apply btn bg-signal hover:brightness-110; color: rgb(var(--on-signal)); background-image: linear-gradient(135deg, rgb(var(--signal)) 25%, color-mix(in srgb, rgb(var(--signal)) 65%, rgb(var(--signal-2)))); box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 8px 24px -10px rgb(var(--signal) / .6); }
   .btn-ghost { @apply btn bg-raised/70 text-ink backdrop-blur hover:bg-raised; }
   .btn-sm { @apply px-3.5 py-2 text-sm; }
 
   .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-raised/70 px-2.5 py-1 text-xs font-medium text-body backdrop-blur; }
-  .card { @apply rounded-[28px] border border-line/70 bg-surface; box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 40px -24px rgb(0 0 0 / .18); }
+  .card { @apply rounded-[28px] border border-line/70 bg-surface; box-shadow: var(--shadow-soft); }
   .glass { background: rgb(var(--surface) / .62); border: 1px solid rgb(var(--line) / .55); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px); }
 
   .field { @apply w-full rounded-2xl border border-line/70 bg-surface px-4 py-3 text-ink placeholder:text-muted/70 outline-none transition focus:border-signal focus:ring-4 focus:ring-signal/20; }
@@ -84,6 +89,30 @@
   .prose-site pre, .prose-site img { max-width: 100%; }
   .prose-site figure figcaption { @apply text-center text-sm text-muted; }
 }
+
+/* ------------------------------------------------------------------
+   Textured cards, in the style of a bank card: soft light circles and two translucent shards over a gradient.
+   .tex + .tex-signal (site colour, follows the tone) | .tex-blue | .tex-indigo | .tex-green | .tex-cyan | .tex-navy
+   .tex-accent takes its colour from --ta (any hex), for services and products with their own colour.
+   .tex-soft is the light version for white cards: faint circles in the corner, no colour fill.
+   ------------------------------------------------------------------ */
+.tex { position: relative; isolation: isolate; overflow: hidden; color: #fff;
+  background-image: radial-gradient(circle at 88% -10%, rgb(255 255 255 / .24) 0 22%, transparent 22.5%), radial-gradient(circle at 104% 30%, rgb(255 255 255 / .12) 0 26%, transparent 26.5%), var(--tex);
+  box-shadow: 0 16px 34px -16px var(--tex-shadow, rgb(var(--signal) / .55)); }
+.tex::before, .tex::after { content: ''; position: absolute; z-index: -1; pointer-events: none; background: rgb(255 255 255 / .09); }
+.tex::before { left: -8%; bottom: -40%; width: 55%; height: 120%; clip-path: polygon(0 100%, 45% 10%, 100% 100%); }
+.tex::after { left: 22%; bottom: -55%; width: 40%; height: 120%; clip-path: polygon(0 100%, 60% 0, 100% 100%); background: rgb(255 255 255 / .06); }
+.tex :is(h1, h2, h3, h4) { color: inherit; }
+.tex-signal { --tex: linear-gradient(125deg, color-mix(in srgb, rgb(var(--signal)) 80%, #000) 0%, rgb(var(--signal)) 42%, color-mix(in srgb, rgb(var(--signal)) 45%, rgb(var(--signal-2))) 80%, rgb(var(--signal-2)) 110%); }
+.tex-blue { --tex: linear-gradient(125deg, #1d4ed8 0%, #2563eb 40%, #0ea5e9 80%, #22d3ee 105%); --tex-shadow: rgb(37 99 235 / .55); }
+.tex-indigo { --tex: linear-gradient(125deg, #3730a3 0%, #4f46e5 55%, #6366f1 100%); --tex-shadow: rgb(79 70 229 / .5); }
+.tex-green { --tex: linear-gradient(125deg, #047857 0%, #059669 45%, #10b981 100%); --tex-shadow: rgb(16 185 129 / .5); }
+.tex-cyan { --tex: linear-gradient(125deg, #0e7490 0%, #0891b2 50%, #06b6d4 100%); --tex-shadow: rgb(6 182 212 / .5); }
+.tex-navy { --tex: linear-gradient(125deg, #070c1e 0%, #0f1b3d 55%, #1b2a5a 100%); --tex-shadow: rgb(15 27 61 / .5); }
+.tex-accent { --tex: linear-gradient(125deg, color-mix(in srgb, var(--ta) 70%, #000) 0%, var(--ta) 55%, color-mix(in srgb, var(--ta) 75%, #fff) 110%); --tex-shadow: color-mix(in srgb, var(--ta) 55%, transparent); }
+.tex-soft { position: relative; isolation: isolate; }
+.tex-soft::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(circle at 96% -6%, color-mix(in srgb, var(--ta, rgb(var(--signal))) 11%, transparent) 0 19%, transparent 19.5%), radial-gradient(circle at 108% 24%, color-mix(in srgb, var(--ta, rgb(var(--signal))) 7%, transparent) 0 25%, transparent 25.5%); }
 
 /* Hover-scroll screenshot */
 .shot img { will-change: transform; }
@@ -348,3 +377,17 @@ html:has(.lp[data-mode='dark'][data-palette='mono']) { color-scheme: dark; --bas
 @keyframes lpAurora { 0% { transform: translate3d(-4%, 0, 0) scale(1); } 100% { transform: translate3d(5%, 6%, 0) scale(1.12); } }
 .lp-aurora { position: absolute; inset: -10% -5% auto; height: 520px; pointer-events: none; filter: blur(70px); opacity: .5; background: radial-gradient(40% 60% at 25% 40%, rgb(var(--lp-a) / .45), transparent 70%), radial-gradient(40% 60% at 70% 30%, rgb(var(--lp-c) / .5), transparent 70%), radial-gradient(35% 55% at 50% 80%, rgb(var(--lp-b) / .4), transparent 70%); animation: lpAurora 14s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .lp-aurora { animation: none; } }
+
+/* ------------------------------------------------------------------
+   Admin: deep navy menu (the same in light and dark), thin scrollbars.
+   ------------------------------------------------------------------ */
+.admin-nav { background: radial-gradient(120% 60% at 0% 0%, rgb(37 99 235 / .22), transparent 60%), linear-gradient(180deg, #0f1b3d 0%, #0a1230 55%, #070c1e 100%); box-shadow: 1px 0 0 rgb(255 255 255 / .04); }
+.admin-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--muted) / .35) transparent; }
+.admin-nav .admin-scroll { scrollbar-color: rgb(255 255 255 / .15) transparent; }
+.admin-scroll::-webkit-scrollbar { width: 6px; }
+.admin-scroll::-webkit-scrollbar-thumb { background: rgb(var(--muted) / .35); border-radius: 9px; }
+.admin-nav .admin-scroll::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .15); }
+.panel { border-radius: 1.5rem; border: 1px solid rgb(var(--line) / .7); background: rgb(var(--surface)); box-shadow: var(--shadow-soft); }
+@keyframes dashIn { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+.dash-in > * { animation: dashIn .55s cubic-bezier(.16,1,.3,1) both; }
+.dash-in > *:nth-child(2) { animation-delay: .05s; } .dash-in > *:nth-child(3) { animation-delay: .1s; } .dash-in > *:nth-child(4) { animation-delay: .15s; } .dash-in > *:nth-child(5) { animation-delay: .2s; }

@@ -8,7 +8,7 @@ module.exports = {
       colors: {
         base: v('base'), surface: v('surface'), raised: v('raised'), line: v('line'),
         ink: v('ink'), body: v('body'), muted: v('muted'),
-        signal: v('signal'), amber: v('amber'), good: v('good'), bad: v('bad'),
+        signal: v('signal'), signal2: v('signal-2'), amber: v('amber'), good: v('good'), bad: v('bad'),
       },
       fontFamily: {
         display: ['var(--f-display, -apple-system)', 'BlinkMacSystemFont', '"SF Pro Display"', 'var(--font-inter)', 'system-ui', 'sans-serif'],

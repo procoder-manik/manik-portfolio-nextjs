@@ -67,29 +67,32 @@ export function PackageCard({ p, period = 'monthly' }) {
   const shown = yearly ? yearlyTotal(p) : p.price;
   const per = choice ? (yearly ? 'per year' : 'per month') : BILLING[p.billing] || p.billing;
   const href = quote ? `/contact?service=${encodeURIComponent(p.name)}` : `/checkout/${p.slug}${yearly ? '?period=yearly' : choice ? '?period=monthly' : ''}`;
+  // The popular package is a textured card in the site colour (white text); the others are white cards with faint circles.
+  const pop = !!p.popular;
+  const soft = pop ? 'text-white/80' : 'text-muted';
   return (
-    <div className={cn('relative flex h-full flex-col rounded-[22px] border p-6 transition duration-500',
-      p.popular ? 'border-signal bg-gradient-to-b from-signal/[.13] to-surface shadow-[0_40px_80px_-50px_rgb(var(--signal))]' : 'border-line bg-surface hover:border-ink/25')}>
-      {p.popular && <span className="absolute -top-3 left-6 rounded-full bg-signal px-3 py-1 text-xs font-semibold text-white">Most popular</span>}
-      <h3 className="text-xl font-semibold">{p.name}</h3>
-      {p.tagline && <p className="mt-2 min-h-[3rem] text-[0.95rem] text-muted">{p.tagline}</p>}
+    <div className={cn('relative flex h-full flex-col rounded-[24px] p-6 transition duration-500 hover:-translate-y-1',
+      pop ? 'tex tex-signal' : 'tex-soft border border-line bg-surface shadow-[var(--shadow-soft)] hover:border-signal/40')}>
+      {pop && <span className="mb-4 w-fit rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-signal shadow-sm">Most popular</span>}
+      <h3 className={cn('text-xl font-semibold', pop && 'text-white')}>{p.name}</h3>
+      {p.tagline && <p className={cn('mt-2 min-h-[3rem] text-[0.95rem]', soft)}>{p.tagline}</p>}
       <div className="mt-6">
-        {p.priceMax && !choice ? <p className="mb-1.5 text-sm text-muted">Starts at</p> : null}
-        <p className="font-display text-[2.4rem] font-bold leading-none tracking-tight text-ink">{money(shown, p.currency)}</p>
-        <p className="mt-2 text-sm text-muted">{p.priceMax && !choice ? `Up to ${money(p.priceMax, p.currency)}, ` : ''}{per}{p.unitNote ? `, ${p.unitNote}` : ''}</p>
+        {p.priceMax && !choice ? <p className={cn('mb-1.5 text-sm', soft)}>Starts at</p> : null}
+        <p className={cn('font-display text-[2.4rem] font-bold leading-none tracking-tight', pop ? 'text-white' : 'text-ink')}>{money(shown, p.currency)}</p>
+        <p className={cn('mt-2 text-sm', soft)}>{p.priceMax && !choice ? `Up to ${money(p.priceMax, p.currency)}, ` : ''}{per}{p.unitNote ? `, ${p.unitNote}` : ''}</p>
         {yearly && sv.amount > 0 && (
           <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span className="rounded-full bg-good/15 px-2.5 py-0.5 font-semibold text-good">You save {money(sv.amount, p.currency)}{sv.percent ? ` (${sv.percent}%)` : ''}</span>
-            <span className="text-muted">about {money(sv.perMonth, p.currency)} per month</span>
+            <span className={cn('rounded-full px-2.5 py-0.5 font-semibold', pop ? 'bg-white/20 text-white' : 'bg-good/15 text-good')}>You save {money(sv.amount, p.currency)}{sv.percent ? ` (${sv.percent}%)` : ''}</span>
+            <span className={soft}>about {money(sv.perMonth, p.currency)} per month</span>
           </p>
         )}
-        {choice && !yearly && sv.amount > 0 && <p className="mt-3 text-sm text-muted">Pay yearly and save {money(sv.amount, p.currency)}.</p>}
+        {choice && !yearly && sv.amount > 0 && <p className={cn('mt-3 text-sm', soft)}>Pay yearly and save {money(sv.amount, p.currency)}.</p>}
       </div>
-      <ul className="mt-6 flex-1 space-y-3 border-t border-line pt-6 text-[0.95rem]">
-        {(p.features || []).map((f) => <li key={f} className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-signal" /><span>{f}</span></li>)}
-        {p.deliveryDays ? <li className="flex gap-3 text-muted"><Clock3 size={18} className="mt-0.5 shrink-0" />Delivery in about {p.deliveryDays} days</li> : null}
+      <ul className={cn('mt-6 flex-1 space-y-3 border-t pt-6 text-[0.95rem]', pop ? 'border-white/20 text-white/95' : 'border-line')}>
+        {(p.features || []).map((f) => <li key={f} className="flex gap-3"><Check size={18} className={cn('mt-0.5 shrink-0', pop ? 'text-white' : 'text-signal')} /><span>{f}</span></li>)}
+        {p.deliveryDays ? <li className={cn('flex gap-3', soft)}><Clock3 size={18} className="mt-0.5 shrink-0" />Delivery in about {p.deliveryDays} days</li> : null}
       </ul>
-      <Link href={href} className={cn('mt-7 w-full', p.popular ? 'btn-primary' : 'btn-ghost')}>
+      <Link href={href} className={cn('mt-7 w-full', pop ? 'btn bg-white text-[#0f1b3d] shadow-[0_10px_24px_-10px_rgb(0_0_0/.45)] hover:bg-white/90' : 'btn-primary')}>
         {p.ctaLabel || (quote ? 'Request a quote' : 'Buy now')} <ArrowRight size={16} />
       </Link>
     </div>
