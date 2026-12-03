@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { sized } from '@/lib/img';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { btnInk } from '@/lib/btn-ink';
 
@@ -17,7 +18,7 @@ export default function AppCard({ app: a }) {
       {a.image && (
         <div className="pframe aspect-[16/10]" style={{ backgroundImage: accent ? `radial-gradient(120% 90% at 80% 0%, ${accent}55, transparent 60%)` : undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.image} alt={`${a.name} screenshot`} loading="lazy" decoding="async" className="h-full w-full object-cover object-top transition duration-[1.2s] ease-out group-hover:scale-[1.04]" />
+          <img src={sized(a.image, 900)} alt={`${a.name} screenshot`} loading="lazy" decoding="async" className="h-full w-full object-cover object-top transition duration-[1.2s] ease-out group-hover:scale-[1.04]" />
         </div>
       )}
       <div className="relative flex flex-1 flex-col p-6">

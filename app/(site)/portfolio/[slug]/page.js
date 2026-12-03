@@ -9,6 +9,7 @@ import ScrollShot from '@/components/site/ScrollShot';
 import ProjectCard, { platformLabel } from '@/components/site/ProjectCard';
 import JsonLd from '@/components/site/JsonLd';
 import { renderMarkdown } from '@/lib/markdown';
+import { sized } from '@/lib/img';
 import { buildGraph, crumbs, projectNode } from '@/lib/schema';
 import { fmtDate, projectDuration, videoEmbed, hostOf } from '@/lib/utils';
 import { statusLabel } from '@/lib/project-ai-options';
@@ -68,7 +69,7 @@ export default async function ProjectPage(props) {
       </header>
 
       <section className="shell">
-        <ScrollShot src={p.scrollImage || p.bannerImage} alt={p.imageAlt || `${p.title} full-page screenshot`} url={p.liveUrl} direction={p.scrollDirection} accent={p.accent} aspect="aspect-[16/10]" speed={260} eager
+        <ScrollShot width={1400} src={p.scrollImage || p.bannerImage} alt={p.imageAlt || `${p.title} full-page screenshot`} url={p.liveUrl} direction={p.scrollDirection} accent={p.accent} aspect="aspect-[16/10]" speed={260} eager
           className="shadow-[0_60px_120px_-60px_rgba(0,0,0,.8)]" />
         <p className="mt-3 text-center text-sm text-muted">Hover or tap the screenshot to scroll through the page.</p>
       </section>
@@ -102,7 +103,7 @@ export default async function ProjectPage(props) {
           {p.gallery?.length > 0 && (
             <div className="mt-14 grid gap-5 sm:grid-cols-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {p.gallery.map((g) => <img key={g} src={g} alt={`${p.title} detail`} loading="lazy" className="w-full rounded-2xl border border-line" />)}
+              {p.gallery.map((g) => <img key={g} src={sized(g, 1200)} alt={`${p.title} detail`} loading="lazy" className="w-full rounded-2xl border border-line" />)}
             </div>
           )}
         </div>

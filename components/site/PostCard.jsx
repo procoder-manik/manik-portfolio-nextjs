@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { fmtDate, readingTime } from '@/lib/utils';
+import { sized } from '@/lib/img';
 
 export default function PostCard({ post: p, cats = {}, large }) {
   const c = cats[p.category];
   return (
     <article className={`pcard group flex flex-col ${large ? 'self-start' : 'h-full'}`} style={/^#[0-9a-f]{6}$/i.test(c?.color || '') ? { '--ta': c.color } : undefined}>
-      <Link href={`/blog/${p.slug}`} className={`pframe block ${large ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
+      <Link href={`/blog/${p.slug}`} aria-label={p.title} className={`pframe block ${large ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
         {p.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.cover} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]" />
+          <img src={sized(p.cover, large ? 1400 : 800)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]" />
         ) : (
           <div className="grid-paper grid h-full place-items-center p-8"><span className="font-display text-2xl font-semibold text-ink/80">{p.title}</span></div>
         )}

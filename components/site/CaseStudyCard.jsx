@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, ArrowRight, Clock3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { sized } from '@/lib/img';
 import { btnInk } from '@/lib/btn-ink';
 
 export function Metric({ m, big, light }) {
@@ -18,7 +19,7 @@ function Cover({ c, className }) {
     <div className={cn('relative overflow-hidden bg-raised', className)}>
       {c.cover
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={c.cover} alt="" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] ease-out group-hover:scale-[1.05]" />
+        ? <img src={sized(c.cover, 1100)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] ease-out group-hover:scale-[1.05]" />
         : <div className="grid-paper h-full w-full" />}
       <div className="absolute inset-0 opacity-70 mix-blend-multiply" style={{ background: `linear-gradient(140deg, transparent 30%, ${c.accent || '#6391FF'}66)` }} />
       <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/20 bg-black/40 py-1.5 pl-1.5 pr-3 text-xs font-semibold text-white backdrop-blur">

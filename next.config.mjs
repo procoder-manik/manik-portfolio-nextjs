@@ -9,7 +9,8 @@ const security = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
-  ...(https ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' }] : []),
+  // Always https. Behind a host that handles https itself (no FORCE_HTTPS) subdomains are left out.
+  { key: 'Strict-Transport-Security', value: https ? 'max-age=63072000; includeSubDomains; preload' : 'max-age=31536000' },
 ];
 
 const nextConfig = {
