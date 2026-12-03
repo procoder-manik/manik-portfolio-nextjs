@@ -4,7 +4,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import { getKnowledge, getSettings } from '@/lib/data';
 import { seoMeta } from '@/lib/seo';
 import { buildGraph, crumbs, faqNode } from '@/lib/schema';
-import { buildHelp, snippet } from '@/lib/help';
+import { buildHelp, snippet, indexable } from '@/lib/help';
 import { renderMarkdown } from '@/lib/markdown';
 import { siteUrl } from '@/lib/utils';
 import JsonLd from '@/components/site/JsonLd';
@@ -17,7 +17,7 @@ export async function generateMetadata(props) {
   const { slug } = await props.params;
   const a = buildHelp(await getKnowledge()).bySlug[slug];
   if (!a) return {};
-  return seoMeta({}, { title: a.question, description: snippet(a.answer, 158), path: `/help/${slug}`, type: 'article' , ogKind: 'page' });
+  return seoMeta(indexable(a) ? {} : { seoNoindex: true }, { title: a.question, description: snippet(a.answer, 158), path: `/help/${slug}`, type: 'article' , ogKind: 'page' });
 }
 
 export default async function HelpArticle(props) {

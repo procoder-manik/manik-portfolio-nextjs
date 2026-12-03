@@ -2,7 +2,8 @@ import { seoMeta } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { getAreas, getServiceAreas, getSettings, getPageSeo, getSystemPage } from '@/lib/data';
+import { getAreas, getServiceAreas, getSettings, getPageSeo, getSystemPage, getServicePages } from '@/lib/data';
+import RelatedServices from '@/components/site/RelatedServices';
 import SystemSections from '@/components/site/SystemSections';
 import { layoutOf, pageLive } from '@/lib/system-pages';
 import { AreaCard } from '@/components/site/ServiceAreaViews';
@@ -20,7 +21,7 @@ export async function generateMetadata() {
 }
 
 export default async function ServiceAreasPage() {
-  const [site, areas, pages, sp] = await Promise.all([getSettings('site'), getAreas(), getServiceAreas(), getSystemPage('serviceAreas')]);
+  const [site, areas, pages, sp, services] = await Promise.all([getSettings('site'), getAreas(), getServiceAreas(), getSystemPage('serviceAreas'), getServicePages()]);
   if (!pageLive(sp)) notFound();
   const bySlug = Object.fromEntries(areas.map((a) => [a.slug, a]));
   const top = areas.filter((a) => !a.parent || !bySlug[a.parent]);
@@ -47,13 +48,21 @@ export default async function ServiceAreasPage() {
           </section>
         ),
         areas: () => (
-          <section className="pb-24">
+          <>
+          <section className="pb-16">
             <div className="shell">
               {ordered.length
                 ? <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">{ordered.map((a) => <AreaCard key={a.slug} area={a} pages={allOf(a)} children={kids(a.slug)} />)}</div>
                 : <p className="rounded-2xl border border-dashed border-line p-12 text-center text-muted">Places are on the way.</p>}
             </div>
           </section>
+          <div className="shell mb-10 max-w-3xl space-y-4 text-body">
+            <h2 className="text-xl font-semibold text-ink">Working with businesses anywhere</h2>
+            <p>I am based in Bangladesh and build websites for clients around the world, working online from the first call to launch. Whatever your place or trade, you get a website designed around how your customers search: clear service pages, a fast mobile layout, easy ways to call or book, and the technical SEO set up before it goes live.</p>
+            <p>Choose a place above to see the work and services for it, or start from the service you need below.</p>
+          </div>
+          <div className="pb-16"><RelatedServices title="Popular services" links={[...pages.slice(0, 6).map((p) => ({ href: `/service-areas/${p.slug}`, label: p.title })), ...services.slice(0, 8).map((s) => ({ href: `/services/${s.slug}`, label: s.name }))]} /></div>
+          </>
         ),
         cta: (b) => (
           <section className="px-3 pb-24 sm:px-5">

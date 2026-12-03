@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { seoMeta } from '@/lib/seo';
-import { getServicePages, getSettings } from '@/lib/data';
+import { getServicePages, getSettings, getAllPages } from '@/lib/data';
+import RelatedServices from '@/components/site/RelatedServices';
 import { ServiceGroups } from '@/components/site/ServiceView';
 import JsonLd from '@/components/site/JsonLd';
 import { buildGraph, crumbs } from '@/lib/schema';
@@ -11,14 +12,16 @@ export const dynamic = 'force-static';
 export const revalidate = 600;
 
 export const metadata = seoMeta({}, {
-  title: 'Services: websites, maintenance, SEO and AI automation',
+  title: 'Web Design, SEO & Maintenance Services',
   description: 'Custom, business and e-commerce websites, WordPress, website maintenance, SEO, AI automation and virtual assistant support. Clear packages and prices.',
   path: '/services', ogKind: 'page',
 });
 
 /* /services: every service as a card, grouped. Each card opens its own page. */
 export default async function ServicesPage() {
-  const [site, services] = await Promise.all([getSettings('site'), getServicePages()]);
+  const [site, services, pages] = await Promise.all([getSettings('site'), getServicePages(), getAllPages()]);
+  // Your own pages written for one trade or topic (their address mentions website design or SEO).
+  const niche = pages.filter((p) => !p.seoNoindex && /website|web-design|seo/.test(p.slug)).map((p) => ({ href: `/${p.slug}`, label: p.title }));
   return (
     <>
       <JsonLd data={buildGraph(site, [
@@ -38,6 +41,7 @@ export default async function ServicesPage() {
       <section className="section border-t border-line pt-16">
         <div className="shell"><ServiceGroups services={services} /></div>
       </section>
+      <div className="pb-16"><RelatedServices title="By industry and place" links={[...niche, { href: '/service-areas', label: 'Service areas' }, { href: '/portfolio#websites', label: 'Websites for local businesses' }]} /></div>
     </>
   );
 }

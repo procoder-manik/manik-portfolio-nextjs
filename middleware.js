@@ -63,8 +63,16 @@ export async function middleware(req, event) {
   return res;
 }
 
+/* The one public address (the canonical tags and the sitemap use it). The same name without www forwards here, so
+   search engines never see two copies of every page. Other hosts (localhost, previews) are left alone. */
+const CANONICAL_HOST = process.env.CANONICAL_HOST || 'www.manikhossain.in';
+
 async function handle(req, event) {
   const { pathname } = req.nextUrl;
+  const asked = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
+  if (CANONICAL_HOST.startsWith('www.') && asked === CANONICAL_HOST.slice(4) && (req.method === 'GET' || req.method === 'HEAD') && !pathname.startsWith('/api/')) {
+    return NextResponse.redirect(new URL(pathname + req.nextUrl.search, `https://${CANONICAL_HOST}`), 301);
+  }
 
   // A browser attaches the real Origin to every change it makes. A change that claims to come from another site is refused,
   // so a page on another site can never act with an admin's or customer's cookie.

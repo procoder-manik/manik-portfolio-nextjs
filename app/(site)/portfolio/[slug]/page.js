@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { seoMeta, pageMeta } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import { getProject, getProjects, getSettings } from '@/lib/data';
+import { getProject, getProjects, getSettings, getServicePages } from '@/lib/data';
+import RelatedServices from '@/components/site/RelatedServices';
+import { servicesForProject } from '@/lib/related';
 import ScrollShot from '@/components/site/ScrollShot';
 import ProjectCard, { platformLabel } from '@/components/site/ProjectCard';
 import JsonLd from '@/components/site/JsonLd';
@@ -30,7 +32,7 @@ export default async function ProjectPage(props) {
   const idx = all.findIndex((x) => x.slug === p.slug);
   const next = all[(idx + 1) % all.length];const prev = all[(idx - 1 + all.length) % all.length];
   const more = all.filter((x) => x.slug !== p.slug).slice(0, 3);
-  const { html } = renderMarkdown(p.content);
+  const html = renderMarkdown(p.content).html.replace(/<(\/?)h1(?=[\s>])/g, '<$1h2'); // the project name is the page's only H1
   const video = videoEmbed(p.video);
   const live = statusLabel(p.workStatus); // 'In progress' or 'Ongoing care' for unfinished work
   const dur = live ? '' : projectDuration(p);
@@ -131,6 +133,8 @@ export default async function ProjectPage(props) {
         <Link href={`/portfolio/${prev.slug}`} className="group rounded-2xl p-4 transition hover:bg-surface"><span className="inline-flex items-center gap-2 text-sm text-muted"><ArrowLeft size={14} />Previous</span><span className="mt-1 block font-display text-2xl font-semibold text-ink group-hover:text-signal">{prev.title}</span></Link>
         <Link href={`/portfolio/${next.slug}`} className="group rounded-2xl p-4 text-right transition hover:bg-surface"><span className="inline-flex items-center gap-2 text-sm text-muted">Next<ArrowRight size={14} /></span><span className="mt-1 block font-display text-2xl font-semibold text-ink group-hover:text-signal">{next.title}</span></Link>
       </nav>
+
+      <RelatedServices title="Services behind this project" links={servicesForProject(p, await getServicePages())} />
 
       <section className="section border-t border-line">
         <div className="shell">
