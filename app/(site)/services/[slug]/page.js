@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import InquiryContext from '@/components/site/InquiryContext';
 import { seoMeta } from '@/lib/seo';
 import { getService, getServicePages, getProjects, getCaseStudies, getPitchSites, getSettings, getApps } from '@/lib/data';
 import ServiceView from '@/components/site/ServiceView';
@@ -50,6 +51,7 @@ export default async function ServicePage({ params }) {
 
   return (
     <>
+      <InquiryContext type="service" name={s.name} category={s.group} />
       <JsonLd item={s} data={buildGraph(site, [
         crumbs([['Home', '/'], ['Services', '/services'], [s.name, `/services/${s.slug}`]]),
         {

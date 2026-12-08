@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import InquiryContext from '@/components/site/InquiryContext';
 import { seoMeta, pageMeta } from '@/lib/seo';
 import { getPage, getSettings, getLanding } from '@/lib/data';
 import LandingPage from '@/components/site/landing/LandingPage';
@@ -27,7 +28,7 @@ export default async function CustomPage(props) {
     // Not a page: it may be a landing page (Admin > Landing pages), found by its address or any other address.
     const l = await getLanding(landingKey(params.slug));
     if (!l) notFound();
-    return (<><JsonLd item={l} data={buildGraph(site, landingGraph(l))} /><LandingPage l={l} /></>);
+    return (<><InquiryContext type="product" name={l.name} category="Product" /><JsonLd item={l} data={buildGraph(site, landingGraph(l))} /><LandingPage l={l} /></>);
   }
   const blocks = (p.blocks || []).filter((b) => b && !b.hidden);
   const heroFirst = blocks[0]?.type === 'hero';

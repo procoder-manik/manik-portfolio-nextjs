@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import InquiryContext from '@/components/site/InquiryContext';
 import { seoMeta, pageMeta } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Quote, AlertTriangle, CheckCircle2 } from 'lucide-react';
@@ -44,6 +45,7 @@ export default async function CaseStudyPage({ params }) {
 
   return (
     <article style={{ '--a': accent }}>
+      <InquiryContext type="case-study" name={c.title} category={c.industry} />
       <JsonLd item={c} data={buildGraph(site, [crumbs([['Home', '/'], ['Case studies', '/case-studies'], [c.client || c.title, `/case-studies/${c.slug}`]]), caseNode(c)])} />
 
       <header className="relative overflow-hidden pb-14 pt-32 sm:pt-40">

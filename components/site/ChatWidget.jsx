@@ -7,13 +7,16 @@ import { track } from '@/lib/track';
 
 /* Built-in assistant. Answers from your FAQ, packages and contact details (or the Claude API
    when ANTHROPIC_API_KEY is set) and hands over to email, WhatsApp or a call. */
-export default function ChatWidget({ cfg = {}, site = {} }) {
+export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [lead, setLead] = useState({ show: false, sent: false });
   const end = useRef(null);
+
+  // With quick contact on, that widget is the one floating button and opens this chat from its menu.
+  useEffect(() => { const h = () => setOpen(true); window.addEventListener('mh-open-chat', h); return () => window.removeEventListener('mh-open-chat', h); }, []);
 
   useEffect(() => { try { const s = sessionStorage.getItem('mh-chat'); if (s) setMsgs(JSON.parse(s)); } catch {} }, []);
   useEffect(() => { try { sessionStorage.setItem('mh-chat', JSON.stringify(msgs.slice(-30))); } catch {} end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [msgs, open, lead]);
@@ -86,14 +89,14 @@ export default function ChatWidget({ cfg = {}, site = {} }) {
           </motion.div>
         )}
       </AnimatePresence>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat' : 'Open chat'}
+      {!hideButton && <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat' : 'Open chat'}
         className={`group ${cfg.position === 'right' ? 'ml-auto' : 'mr-auto'} tex tex-signal grid h-14 w-14 place-items-center rounded-full ring-1 ring-white/25 transition hover:scale-105`}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={open ? 'x' : 'm'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: .2 }}>
             {open ? <X size={22} /> : <MessageCircle size={22} />}
           </motion.span>
         </AnimatePresence>
-      </button>
+      </button>}
     </div>
   );
 }

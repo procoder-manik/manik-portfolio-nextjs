@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { getProject, getProjects, getSettings, getServicePages } from '@/lib/data';
 import RelatedServices from '@/components/site/RelatedServices';
+import InquiryContext from '@/components/site/InquiryContext';
 import { servicesForProject } from '@/lib/related';
 import ScrollShot from '@/components/site/ScrollShot';
 import ProjectCard, { platformLabel } from '@/components/site/ProjectCard';
@@ -44,6 +45,7 @@ export default async function ProjectPage(props) {
 
   return (
     <article>
+      <InquiryContext type="project" name={p.title} category={p.industry} />
       <JsonLd item={p} data={buildGraph(site, [crumbs([['Home', '/'], ['Portfolio', '/portfolio'], [p.title, `/portfolio/${p.slug}`]]), projectNode(p)])} />
       <header className="relative overflow-hidden pb-12 pt-32 sm:pt-40">
         <div className="pointer-events-none absolute -top-40 left-1/3 h-[480px] w-[480px] rounded-full blur-[130px]" style={{ background: `${p.accent || '#5B8CFF'}33` }} />

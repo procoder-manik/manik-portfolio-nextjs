@@ -2,6 +2,8 @@ import Header from '@/components/site/Header';
 import Footer from '@/components/site/Footer';
 import Integrations from '@/components/site/Integrations';
 import ChatWidget from '@/components/site/ChatWidget';
+import QuickContact from '@/components/site/QuickContact';
+import { widgetConfig } from '@/lib/quick-contact';
 import BackToTop from '@/components/site/BackToTop';
 import CodeInjector from '@/components/site/CodeInjector';
 import Motion from '@/components/site/Motion';
@@ -21,6 +23,7 @@ import { caseStudiesOn, isCaseStudyLink, accountsOn, backToTopOn, backToTopSide,
 export default async function SiteLayout({ children }) {
   const [{ site, navigation, integrations, announcement, popups: popupRules }, pages, apps, popups, hidden] = await Promise.all([getAllSettings(), getNavPages(), getApps({ footer: true }), getPopups(), getHiddenPaths()]);
   const chat = integrations.chat || {};
+  const quick = !chat.hideQuickContact; // one floating button: WhatsApp, email, message and the assistant
   const cs = caseStudiesOn(site);
   // Menus come only from Header and footer (each page's Menus switches write there). Case-study links hide when the feature is off.
   const customTones = cleanCustom(site.theme?.custom);
@@ -51,8 +54,9 @@ export default async function SiteLayout({ children }) {
       <PitchBeacon />
       <PitchHello />
       {popupRules?.enabled !== false && popups.length > 0 && <PopupManager popups={popups} rules={popupRules} />}
-      {backToTopOn(site) && <BackToTop side={backToTopSide(site)} stack={chat.mode === 'builtin' && chatSide(chat) === backToTopSide(site)} />}
-      {chat.mode === 'builtin' && <ChatWidget cfg={chat} site={{ avatar: site.avatar, email: site.email, whatsapp: site.whatsapp, replyTime: site.replyTime }} />}
+      {backToTopOn(site) && <BackToTop side={backToTopSide(site)} stack={(quick || chat.mode === 'builtin') && chatSide(chat) === backToTopSide(site)} />}
+      {chat.mode === 'builtin' && <ChatWidget hideButton={quick} cfg={chat} site={{ avatar: site.avatar, email: site.email, whatsapp: site.whatsapp, replyTime: site.replyTime }} />}
+      {quick && chat.mode !== 'embed' && <QuickContact config={widgetConfig(site, { side: chatSide(chat), assistant: chat.mode === 'builtin' })} />}
       {chat.mode === 'embed' && <CodeInjector html={chat.embedCode} where="bodyEnd" />}
     </>
   );

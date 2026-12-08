@@ -70,6 +70,14 @@ export default function Messages() {
             </div>
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap gap-2 text-xs">{[sel.service, sel.budget, sel.phone, fmtDate(sel.createdAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })].filter(Boolean).map((x) => <span key={x} className="rounded-full bg-raised px-3 py-1 font-medium text-body">{x}</span>)}</div>
+              {(sel.pageUrl || sel.siteName || sel.subject) && (
+                <dl className="mt-4 space-y-2 rounded-2xl border border-line bg-raised/40 p-4 text-sm">
+                  {sel.subject && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Subject</dt><dd className="font-medium text-ink">{sel.subject}</dd></div>}
+                  {sel.service && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">About</dt><dd className="font-medium text-ink">{sel.service}{sel.category ? ` (${sel.category})` : ''}</dd></div>}
+                  {sel.siteName && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Seen on</dt><dd className="text-ink">{sel.siteName}</dd></div>}
+                  {sel.pageUrl && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Page</dt><dd className="min-w-0 break-all"><a href={sel.pageUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-medium text-signal hover:underline">{sel.pageUrl}</a></dd></div>}
+                </dl>
+              )}
               <p className="mt-5 whitespace-pre-wrap leading-relaxed text-ink">{sel.message}</p>
               {sel.autoReplied && <p className="mt-4 inline-flex rounded-full bg-good/15 px-3 py-1 text-xs font-medium text-good">Automatic thank-you email was sent</p>}
               {(sel.replies || []).length > 0 && (
@@ -77,7 +85,7 @@ export default function Messages() {
                   {sel.replies.map((r, i) => <div key={i} className="ml-6 rounded-2xl rounded-tr-md bg-signal/10 p-4 text-sm"><p className="font-semibold text-ink">{r.subject}</p><p className="mt-1 whitespace-pre-wrap text-body">{r.message}</p><p className="mt-2 text-xs text-muted">You replied {fmtDate(r.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p></div>)}
                 </div>
               )}
-              <div className="mt-6"><EmailComposer key={sel._id} target={{ messageId: sel._id }} defaultSubject={`Re: ${sel.service || 'your project'}`} onSent={() => api(`/api/admin/messages/${sel._id}`).then((j) => { setSel(j.item); setItems((a) => a.map((x) => (x._id === sel._id ? j.item : x))); })} /></div>
+              <div className="mt-6"><EmailComposer key={sel._id} target={{ messageId: sel._id }} defaultSubject={`Re: ${sel.subject || sel.service || 'your project'}`} onSent={() => api(`/api/admin/messages/${sel._id}`).then((j) => { setSel(j.item); setItems((a) => a.map((x) => (x._id === sel._id ? j.item : x))); })} /></div>
               <a href={`mailto:${sel.email}?subject=Re: your project`} className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink"><Mail size={12} />Or open in your email app</a>
             </div>
           </article>
