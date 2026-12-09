@@ -5,7 +5,7 @@ import { getSettings } from '@/lib/data';
 import { COOKIE, verifyToken } from '@/lib/auth';
 import { rateLimit, clientIp } from '@/lib/ratelimit';
 import { notify } from '@/lib/mail';
-import { buildPitchPage, isBot, deviceOf, publicOrigin } from '@/lib/pitch-sites';
+import { buildPitchPage, designList, isBot, deviceOf, publicOrigin } from '@/lib/pitch-sites';
 import { widgetConfig } from '@/lib/quick-contact';
 
 export const dynamic = 'force-dynamic';
@@ -25,8 +25,15 @@ export async function GET(req, { params }) {
   const s = await getSettings('site');
   // ?card=1 is the small live preview on your own cards: no credit strip, and it is not a visit by the prospect.
   const card = req.nextUrl.searchParams.get('card') === '1';
-  const html = buildPitchPage(card ? { ...site, credit: { ...site.credit, show: false } } : site, { name: s.name || 'Manik Hossain', url: publicOrigin(await headers()), contact: card || (await headers()).get('sec-fetch-dest') === 'iframe' ? null : widgetConfig(s) });
-  if (!card && (await headers()).get('sec-fetch-dest') !== 'iframe') countView(site).catch((e) => console.error('[pitch-sites]', e.message));
+  const framed = (await headers()).get('sec-fetch-dest') === 'iframe';
+  // ?d=2 opens the second design. One design: the page is exactly as before, with no switcher.
+  const list = designList(site);
+  const cur = Math.min(Math.max((parseInt(req.nextUrl.searchParams.get('d'), 10) || 1) - 1, 0), list.length - 1);
+  const liked = site.likedKey ? list.findIndex((d) => d.key === site.likedKey) : -1;
+  const switcher = list.length > 1 && !card && !framed ? { designs: list.map((d) => ({ name: d.name })), cur, liked, who: site.contactName || '' } : null;
+  const page = { ...site, html: list[cur].html, ...(card ? { credit: { ...site.credit, show: false } } : {}) };
+  const html = buildPitchPage(page, { name: s.name || 'Manik Hossain', url: publicOrigin(await headers()), contact: card || framed ? null : widgetConfig(s) }, switcher);
+  if (!card && !framed) countView(site, list[cur].key).catch((e) => console.error('[pitch-sites]', e.message));
 
   return new Response(html, {
     headers: {
@@ -38,7 +45,7 @@ export async function GET(req, { params }) {
 }
 
 /* Counts real visits: not you (signed in to the admin), not link previews or robots. Emails you at most once a day per site. */
-async function countView(site) {
+async function countView(site, key) {
   const h = await headers();
   const ua = h.get('user-agent') || '';
   if (isBot(ua)) return;
@@ -49,7 +56,7 @@ async function countView(site) {
   const quiet = site.lastAlertAt && now - new Date(site.lastAlertAt) < 24 * 3600 * 1000;
   let from = ''; try { const r = h.get('referer'); from = r ? new URL(r).hostname.replace(/^www\./, '').slice(0, 60) : ''; } catch {}
   await PitchSite.updateOne({ _id: site._id }, {
-    $inc: { views: 1 },
+    $inc: { views: 1, ...(/^[\w-]{1,40}$/.test(key || '') ? { [`designViews.${key}`]: 1 } : {}) },
     $set: { lastViewAt: now, ...(first ? { firstViewAt: now } : {}), ...(['draft', 'sent'].includes(site.status) ? { status: 'opened' } : {}), ...(quiet ? {} : { lastAlertAt: now }) },
     $push: { log: { $each: [{ at: now, device: deviceOf(ua), from }], $slice: -50 } },
   });

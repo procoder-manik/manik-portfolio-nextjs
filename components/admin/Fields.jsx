@@ -21,6 +21,7 @@ import { BannerBox } from './ProjectAi';
 import { AiFieldButton, SeoAiPanel, BlockAiButton, aiable } from './AiAssist';
 import CoverPrompts from './CoverPrompts';
 import { PitchLink, PitchStats } from './PitchFields';
+import PitchDesigns from './PitchDesigns';
 import ThemePreview from './ThemePreview';
 import { AI_BLOCK_TYPES } from '@/lib/ai-blocks';
 import { systemDef, partDef, pagePath } from '@/lib/system-pages';
@@ -72,6 +73,7 @@ export function Field({ f, value, onChange, doc, slugFrom, setDoc }) {
   if (T === 'themePreview') return <ThemePreview doc={doc || {}} />;
   if (T === 'pitchLink') return <PitchLink doc={doc || {}} />;
   if (T === 'pitchStats') return <PitchStats doc={doc || {}} />;
+  if (T === 'pitchDesigns') return <PitchDesigns f={f} doc={doc || {}} setDoc={setDoc} />;
   if (T === 'aiCover') return <CoverPrompts f={f} doc={doc || {}} setDoc={setDoc} />;
   if (T === 'aiSeo') return <SeoAiPanel f={f} doc={doc || {}} setDoc={setDoc} />;
   if (T === 'builtinNote') return <BuiltinNote doc={doc || {}} />;

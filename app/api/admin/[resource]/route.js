@@ -58,8 +58,8 @@ export const GET = adminRoute(async (req, { params }) => {
   ]);
   if (params.resource === 'pitches') return NextResponse.json({ items: await pitchRows(serialize(items)), counts: null });
   if (params.resource === 'pitch-sites') {
-    const STAGE = { draft: 'Not sent', sent: 'Sent', opened: 'Opened', interested: 'Clicked', won: 'Won', lost: 'Lost' };
-    return NextResponse.json({ items: serialize(items).map(({ html, ...x }) => ({ ...x, stage: STAGE[x.status] || x.status || 'Not sent' })), counts });
+    const STAGE = { draft: 'Not sent', sent: 'Sent', opened: 'Opened', interested: 'Clicked', liked: 'Chose a design', won: 'Won', lost: 'Lost' };
+    return NextResponse.json({ items: serialize(items).map(({ html, designs, likes, ...x }) => ({ ...x, designCount: 1 + (designs || []).filter((d) => d?.html).length, stage: STAGE[x.status] || x.status || 'Not sent' })), counts });
   }
   return NextResponse.json({ items: params.resource === 'pages' ? pageRows(await withSeo(serialize(items)), await getSettingsFresh('navigation'), await ownHostsNow()) : serialize(items), counts: counts ? { all: counts[0], live: counts[1], draft: counts[2], trash: counts[3] } : null });
 }, area);
