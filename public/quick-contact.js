@@ -49,6 +49,8 @@
   document.body.appendChild(host);
   var root = host.attachShadow({ mode: 'open' });
   var side = c.side === 'right' ? 'right' : 'left';
+  // In the installed app on a phone, the bottom tab bar takes the bottom edge: sit above it.
+  var mb = (c.mobileBottom || 14) + (!c.context && window.matchMedia && matchMedia('(display-mode: standalone)').matches && innerWidth <= 767 ? 72 : 0);
   var css = ':host{all:initial}*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,"Hind Siliguri",sans-serif}'
     + '.w{--bg:#fff;--ink:#0f1b3d;--body:#475569;--mut:#64748b;--line:#e4eaf3;--soft:#f5f8fd;color:var(--ink);font-size:14px;line-height:1.5}'
     + '.w.dark{--bg:#0e1630;--ink:#f1f5ff;--body:#c6cfe2;--mut:#8c99b6;--line:#24325c;--soft:#172244}'
@@ -69,7 +71,7 @@
     + '.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}.seg button{border:0;background:none;color:var(--mut);cursor:pointer;border-radius:999px;padding:7px 4px;font-size:12.5px;font-weight:600}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px -3px rgba(15,27,61,.3)}'
     + '.go{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;text-decoration:none}.go:disabled{opacity:.6;cursor:default}'
     + '.err{color:#dc2626;font-size:12.5px;margin-top:8px}.note{color:var(--mut);font-size:11.5px;margin-top:8px;text-align:center}.done{text-align:center;padding:22px 6px}.done .ico{margin:0 auto 12px;width:56px;height:56px;border-radius:999px;background:#059669}.done b{font-size:17px}.done p{color:var(--body);margin-top:6px}.hp{position:absolute;left:-9999px}'
-    + '@media(max-width:640px){.fab{' + side + ':14px;bottom:calc(' + (c.mobileBottom || 14) + 'px + env(safe-area-inset-bottom));padding:0}.fab em{display:none}'
+    + '@media(max-width:640px){.fab{' + side + ':14px;bottom:calc(' + mb + 'px + env(safe-area-inset-bottom));padding:0}.fab em{display:none}'
     + '.panel{left:0;right:0;bottom:0;width:100%;max-height:88vh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}input,select,textarea{font-size:16px}.w.open .fab{display:none}}'
     + '@media print{.w{display:none}}@media(prefers-reduced-motion:reduce){.panel{animation:none}.fab,.opt{transition:none}}';
 

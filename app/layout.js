@@ -24,10 +24,14 @@ export async function generateMetadata() {
     twitter: { card: seo.defaults?.twitterCard || 'summary_large_image', ...(seo.social?.twitter ? { site: seo.social.twitter, creator: seo.social.twitter } : {}) },
     ...(seo.social?.facebookAppId ? { facebook: { appId: seo.social.facebookAppId } } : {}),
     alternates: { canonical: '/', types: { 'application/rss+xml': '/feed.xml' } },
+    // The website is also an installable app (public/app.webmanifest, public/sw.js). The admin has its own manifest.
+    manifest: '/app.webmanifest',
+    appleWebApp: { capable: true, title: s.name || 'Manik Hossain', statusBarStyle: 'default' },
+    icons: { apple: '/app-apple-icon.png' },
   };
 }
 
-export const viewport = { themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#121317' }, { media: '(prefers-color-scheme: light)', color: '#F5F5F7' }] };
+export const viewport = { viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#0A1230' }, { media: '(prefers-color-scheme: light)', color: '#F3F6FB' }] };
 
 /* Runs before the page paints. The visitor's choice (theme: system | light | dark, tone) is read from localStorage;
    with no choice yet it opens light (the visitor can switch to dark or to follow the device). data-theme is always the resolved light or dark. */

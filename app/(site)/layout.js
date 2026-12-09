@@ -3,6 +3,8 @@ import Footer from '@/components/site/Footer';
 import Integrations from '@/components/site/Integrations';
 import ChatWidget from '@/components/site/ChatWidget';
 import QuickContact from '@/components/site/QuickContact';
+import InstallApp from '@/components/site/InstallApp';
+import AppBar from '@/components/site/AppBar';
 import { widgetConfig } from '@/lib/quick-contact';
 import BackToTop from '@/components/site/BackToTop';
 import CodeInjector from '@/components/site/CodeInjector';
@@ -53,6 +55,8 @@ export default async function SiteLayout({ children }) {
       <VisitBeacon />
       <PitchBeacon />
       <PitchHello />
+      <InstallApp />
+      <AppBar />
       {popupRules?.enabled !== false && popups.length > 0 && <PopupManager popups={popups} rules={popupRules} />}
       {backToTopOn(site) && <BackToTop side={backToTopSide(site)} stack={(quick || chat.mode === 'builtin') && chatSide(chat) === backToTopSide(site)} />}
       {chat.mode === 'builtin' && <ChatWidget hideButton={quick} cfg={chat} site={{ avatar: site.avatar, email: site.email, whatsapp: site.whatsapp, replyTime: site.replyTime }} />}

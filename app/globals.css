@@ -488,3 +488,9 @@ html:has(.lp[data-mode='dark'][data-palette='mono']) { color-scheme: dark; --bas
   .admin table.admin-table.stack tbody td:first-child:not([colspan]) { display: block; text-align: left; padding-top: .7rem; font-size: .95rem; }
   .admin table.admin-table.stack tbody td:first-child::before { display: none; }
 }
+
+/* Installed app (standalone window): no pull-to-refresh bounce, taps feel native, room for the bottom bar on phones. */
+@keyframes popIn { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+@media (display-mode: standalone) { body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; } a, button { -webkit-touch-callout: none; } }
+html[data-appbar] body { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+html[data-appbar] [data-backtotop] { margin-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
