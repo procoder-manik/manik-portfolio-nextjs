@@ -71,7 +71,7 @@
     + '.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}.seg button{border:0;background:none;color:var(--mut);cursor:pointer;border-radius:999px;padding:7px 4px;font-size:12.5px;font-weight:600}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px -3px rgba(15,27,61,.3)}'
     + '.go{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;text-decoration:none}.go:disabled{opacity:.6;cursor:default}'
     + '.err{color:#dc2626;font-size:12.5px;margin-top:8px}.note{color:var(--mut);font-size:11.5px;margin-top:8px;text-align:center}.done{text-align:center;padding:22px 6px}.done .ico{margin:0 auto 12px;width:56px;height:56px;border-radius:999px;background:#059669}.done b{font-size:17px}.done p{color:var(--body);margin-top:6px}.hp{position:absolute;left:-9999px}'
-    + '@media(max-width:640px){.fab{' + side + ':14px;bottom:calc(var(--mb,' + mb + 'px) + env(safe-area-inset-bottom));padding:0}.fab em{display:none}'
+    + '@media(max-width:640px){.fab{touch-action:none;' + side + ':14px;bottom:calc(var(--mb,' + mb + 'px) + env(safe-area-inset-bottom));padding:0}.fab em{display:none}'
     + '.panel{left:0;right:0;bottom:0;width:100%;max-height:88vh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}input,select,textarea{font-size:16px}.w.open .fab{display:none}}'
     + '@media print{.w{display:none}}@media(prefers-reduced-motion:reduce){.panel{animation:none}.fab,.opt{transition:none}}';
 
@@ -93,6 +93,46 @@
   fab.innerHTML = I.chat + '<em style="font-style:normal">Contact me</em>';
   var panel = null;
   w.appendChild(fab);
+
+  /* Phones: drag the button anywhere. It snaps to the nearest side, never sits on the app's tab bar, and remembers the spot. */
+  var KEY = 'mh-fab-pos', phone = window.matchMedia ? window.matchMedia('(max-width:640px)') : { matches: false }, drag = null, moved = false;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (x) { return null; } }
+  function minBottom() { return mb + (document.documentElement.hasAttribute('data-appbar') ? 72 : 0); }
+  function place() {
+    var p = load(), f = fab.style;
+    if (!p || !phone.matches) { f.left = f.right = f.top = f.bottom = ''; return; }
+    var max = Math.max(minBottom(), window.innerHeight - 56 - 90);
+    f.top = ''; f.left = p.side === 'left' ? '14px' : 'auto'; f.right = p.side === 'right' ? '14px' : 'auto';
+    f.bottom = 'calc(' + Math.min(max, Math.max(minBottom(), p.bottom)) + 'px + env(safe-area-inset-bottom))';
+  }
+  fab.addEventListener('pointerdown', function (ev) {
+    if (!phone.matches || ev.button > 0) return;
+    var r = fab.getBoundingClientRect(); drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: ev.clientX - r.left, dy: ev.clientY - r.top }; moved = false; try { fab.setPointerCapture(ev.pointerId); } catch (x) {}
+  });
+  fab.addEventListener('pointermove', function (ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    if (!moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 8) return;
+    if (!moved) { moved = true; fab.style.transition = 'none'; }
+    ev.preventDefault();
+    var W = window.innerWidth, H = window.innerHeight;
+    fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    fab.style.left = Math.min(W - 60, Math.max(4, ev.clientX - drag.dx)) + 'px';
+    fab.style.top = Math.min(H - 60, Math.max(60, ev.clientY - drag.dy)) + 'px';
+  });
+  function drop(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    drag = null; if (!moved) return;
+    var r = fab.getBoundingClientRect();
+    try { localStorage.setItem(KEY, JSON.stringify({ side: r.left + 28 < window.innerWidth / 2 ? 'left' : 'right', bottom: Math.round(window.innerHeight - r.bottom) })); } catch (x) {}
+    fab.style.transition = 'left .2s,right .2s,bottom .2s'; place();
+    setTimeout(function () { fab.style.transition = ''; }, 250);
+  }
+  fab.addEventListener('pointerup', drop); fab.addEventListener('pointercancel', drop);
+  // A drag is not a tap: stop the click that follows it from opening the panel.
+  fab.addEventListener('click', function (ev) { if (moved) { moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
+  place(); window.addEventListener('resize', place);
+  if (phone.addEventListener) phone.addEventListener('change', place);
+  if (window.MutationObserver) new MutationObserver(place).observe(document.documentElement, { attributes: true, attributeFilter: ['data-appbar'] });
 
   function loadOptions() {
     if (options) return;
