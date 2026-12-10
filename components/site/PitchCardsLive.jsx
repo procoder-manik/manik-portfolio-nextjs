@@ -5,11 +5,15 @@ import CardLayout from './cards/CardLayout';
 import { Search } from 'lucide-react';
 import PitchSiteCard from './PitchSiteCard';
 import ScrollTabs from './ScrollTabs';
+import LoadMore from './LoadMore';
 
 /* The Pitch websites cards. The page arrives with the list it was built with, then asks for the current list,
    so a website you add or switch on shows up at once, even while the page itself is still a saved copy.
    With tabs on and two or more categories, an All tab plus one tab per category sits above the cards. */
-export default function PitchCardsLive({ initial = [], all = false, limit = 6, tabs = true, layout, columns, autoplay, interval }) {
+export default function PitchCardsLive({ initial = [], all = false, limit = 6, tabs = true, layout, columns, autoplay, interval, look, perPage = 12 }) {
+  const step = Math.max(3, Number(perPage) || 12);
+  const [shown, setShown] = useState(step);
+  const paged = layout !== 'carousel';
   const [sites, setSites] = useState(initial);
   const [cat, setCat] = useState('All');
   const [q, setQ] = useState('');
@@ -40,11 +44,11 @@ export default function PitchCardsLive({ initial = [], all = false, limit = 6, t
     <div>
       {showTabs && (
         <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
-          <ScrollTabs items={[{ key: 'All', name: 'All', n: sites.length }, ...cats.map(([k, c]) => ({ key: k, ...c }))]} active={active} onChange={setCat} label="Filter websites by category" pillId="ps-pill" className="lg:flex-1" />
+          <ScrollTabs items={[{ key: 'All', name: 'All', n: sites.length }, ...cats.map(([k, c]) => ({ key: k, ...c }))]} active={active} onChange={(v) => { setCat(v); setShown(step); }} label="Filter websites by category" pillId="ps-pill" className="lg:flex-1" />
           <label className="relative block shrink-0">
             <span className="sr-only">Search websites</span>
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search websites" className="field w-full py-2.5 pl-10 text-sm lg:w-56" />
+            <input value={q} onChange={(e) => { setQ(e.target.value); setShown(step); }} placeholder="Search websites" className="field w-full py-2.5 pl-10 text-sm lg:w-56" />
           </label>
         </div>
       )}
@@ -52,11 +56,12 @@ export default function PitchCardsLive({ initial = [], all = false, limit = 6, t
         {list.length
           ? (
             <CardLayout layout={layout} columns={columns || 3} autoplay={autoplay} interval={interval} label="Websites">
-              {list.map((s) => <PitchSiteCard key={s.slug} site={s} />)}
+              {(paged ? list.slice(0, shown) : list).map((s) => <PitchSiteCard key={s.slug} site={s} look={look} />)}
             </CardLayout>
           )
           : <p className="py-16 text-center text-muted">No websites match. Clear the search or pick another category.</p>}
       </motion.div>
+      {paged && list.length > shown && <LoadMore left={list.length - shown} onClick={() => setShown((n) => n + step)} />}
     </div>
   );
 }

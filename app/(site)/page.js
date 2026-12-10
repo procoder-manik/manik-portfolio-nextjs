@@ -147,14 +147,14 @@ export default async function Home() {
           </div>
         </section>
       ),
-        work: () => (
+        work: (b) => (
         <section id="work" className="section border-t border-line">
           <div className="shell">
             <SectionHead title={home.work.heading} intro={home.work.intro}>
               <Link href="/portfolio" className="btn-ghost">View all projects <ArrowRight size={16} /></Link>
             </SectionHead>
             <CardLayout layout={home.work.layout || 'grid'} columns={home.work.columns || 3} autoplay={home.work.autoplay} interval={home.work.interval} label="Projects">
-              {work.map((p, i) => <ProjectCard key={p.slug} project={p} priority={i < 3} />)}
+              {work.map((p, i) => <ProjectCard key={p.slug} project={p} priority={i < 3} look={b.cardLook} />)}
             </CardLayout>
             <div className="mt-16 flex justify-center"><Link href="/portfolio" className="btn-primary">View more projects <ArrowRight size={16} /></Link></div>
           </div>

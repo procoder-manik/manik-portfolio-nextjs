@@ -8,7 +8,8 @@ import { btnInk } from '@/lib/btn-ink';
    The card shows its picture (Card picture, or the screenshot saved for it). Without one it shows a light poster in the
    website's colours, and the live website loads only while someone hovers the card on a computer, so a page of cards
    never loads a dozen whole websites at once. */
-export default function PitchSiteCard({ site: s }) {
+export default function PitchSiteCard({ site: s, look = 'plain' }) {
+  const card = look === 'card';
   const accent = /^#[0-9a-f]{6}$/i.test(s.accent || '') ? s.accent : '#2563EB';
   const ink = inkOn(accent);
   const name = s.client || s.name;
@@ -18,9 +19,9 @@ export default function PitchSiteCard({ site: s }) {
   const leave = () => clearTimeout(timer.current);
   return (
     <a href={`/${s.slug}`} target="_blank" rel="noopener" onMouseEnter={enter} onMouseLeave={leave} style={{ '--ta': accent }}
-      className="pcard group flex h-full flex-col overflow-hidden">
+      className={card ? 'pcard group flex h-full flex-col overflow-hidden' : 'pplain group flex h-full flex-col'}>
       {/* A little browser window around the picture */}
-      <div className="pframe">
+      <div className={card ? 'pframe' : 'pframe !m-0 transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_30px_55px_-32px_var(--pc)]'}>
         <div aria-hidden className="flex items-center gap-1.5 border-b border-line/70 bg-surface/80 px-3 py-2">
           <span className="h-2 w-2 rounded-full bg-[#ff5f57]" /><span className="h-2 w-2 rounded-full bg-[#febc2e]" /><span className="h-2 w-2 rounded-full bg-[#28c840]" />
           <span className="ml-2 truncate rounded-full bg-raised/80 px-2.5 py-0.5 text-[10px] text-muted">manikhossain.in/{s.slug}</span>
@@ -44,7 +45,7 @@ export default function PitchSiteCard({ site: s }) {
           )}
       </div>
       </div>
-      <div className="flex flex-1 flex-col p-6 pt-5">
+      <div className={card ? 'flex flex-1 flex-col p-6 pt-5' : 'flex flex-1 flex-col px-1 pt-5'}>
         {/* Category and place on a glass capsule tinted with the website's own brand colour, above the name. */}
         <p className="flex w-fit max-w-full items-center gap-2 overflow-hidden rounded-full border py-1 pl-1 pr-3 text-[11px] font-semibold uppercase tracking-[0.08em] backdrop-blur-md transition duration-500 group-hover:-translate-y-0.5"
           style={{ background: `linear-gradient(135deg, ${accent}2e, ${accent}12)`, borderColor: `${accent}66`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 8px 24px -14px ${accent}` }}>

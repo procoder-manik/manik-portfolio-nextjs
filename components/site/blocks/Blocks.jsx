@@ -20,6 +20,7 @@ import PitchCardsLive from '../PitchCardsLive';
 import Icon from '../Icon';
 import HtmlBlock from '../HtmlBlock';
 import Reveal from '../Reveal';
+import VideoShowcase from '../VideoShowcase';
 
 const BG = { surface: 'bg-surface/50 border-y border-line', grid: 'grid-paper', accent: '' };
 const ext = (h = '') => /^https?:/.test(h);
@@ -98,7 +99,7 @@ async function Block({ b, first, ctx }) {
       const all = await getProjects(b.source === 'featured' ? { featured: true } : {});
       return wrap(<>
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6"><Head heading={b.heading} intro={b.intro} /><Link href="/portfolio" className="btn-ghost mb-12">All projects <ArrowRight size={16} /></Link></div>
-        <CardLayout layout={b.layout} columns={b.columns || 3} autoplay={b.autoplay} interval={b.interval} label="Projects">{all.slice(0, b.count || 3).map((p) => <ProjectCard key={p.slug} project={p} />)}</CardLayout></>);
+        <CardLayout layout={b.layout} columns={b.columns || 3} autoplay={b.autoplay} interval={b.interval} label="Projects">{all.slice(0, b.count || 3).map((p) => <ProjectCard key={p.slug} project={p} look={b.cardLook} />)}</CardLayout></>);
     }
     case 'posts': {
       const posts = await getPosts({ category: b.category || undefined, kind: b.category ? undefined : 'article', limit: b.count || 3 });
@@ -120,7 +121,7 @@ async function Block({ b, first, ctx }) {
     case 'pitchSites': {
       const sites = await getPitchSites({ all: b.source === 'all', limit: b.count || 6 });
       // The cards refresh themselves in the browser, so new websites show even while this page is a saved copy.
-      return wrap(<><Head heading={b.heading} intro={b.intro} /><PitchCardsLive initial={sites} all={b.source === 'all'} limit={b.count || 6} tabs={b.tabs !== false} layout={b.layout} columns={b.columns || 3} autoplay={b.autoplay} interval={b.interval} />
+      return wrap(<><Head heading={b.heading} intro={b.intro} /><PitchCardsLive initial={sites} all={b.source === 'all'} limit={b.count || 6} tabs={b.tabs !== false} layout={b.layout} columns={b.columns || 3} autoplay={b.autoplay} interval={b.interval} look={b.cardLook} perPage={b.perPage} />
         {(b.viewAll ?? b.layout === 'carousel') && <div className="mt-14 flex justify-center"><Link href={b.viewAllHref || '/portfolio#websites'} className="btn-primary">{b.viewAllLabel || 'View all websites'} <ArrowRight size={16} /></Link></div>}</>);
     }
     case 'apps':
@@ -150,10 +151,16 @@ async function Block({ b, first, ctx }) {
         <div className={cn('grid gap-5 sm:grid-cols-2', b.columns === '3' && 'lg:grid-cols-3')}>{(b.images || []).map((g, k) => <img key={k} src={g} alt="" loading="lazy" className="w-full rounded-2xl border border-line object-cover" />)}</div></>);
     case 'video': {
       const v = videoEmbed({ provider: 'other', url: b.url });
-      return v ? wrap(<div className="mx-auto max-w-5xl"><Head heading={b.heading} />
-        <div className="aspect-video overflow-hidden rounded-2xl border border-line bg-raised">
-          {v.type === 'iframe' ? <iframe src={v.src} title={b.heading || 'Video'} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" /> : <video src={v.src} poster={b.poster || undefined} controls playsInline preload={b.poster ? 'none' : 'metadata'} className="h-full w-full bg-black object-contain" />}
-        </div>{b.caption && <p className="mt-3 text-center text-sm text-muted">{b.caption}</p>}</div>) : null;
+      return v ? wrap(<div className="relative">
+        {(b.heading || b.caption) && (
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-signal backdrop-blur"><span className="h-1.5 w-1.5 rounded-full bg-signal" />{b.eyebrow || 'Intro video'}</span>
+            {b.heading && <h2 className="h-section mt-5">{b.heading}</h2>}
+            {b.caption && <p className="lede mx-auto mt-4">{b.caption}</p>}
+          </div>
+        )}
+        <VideoShowcase src={v.src} type={v.type} poster={b.poster} title={b.heading} label={b.frameLabel || undefined} duration={b.duration} />
+      </div>) : null;
     }
     case 'faq': {
       const items = b.useSite ? ctx.home.faq?.items || [] : b.items || [];

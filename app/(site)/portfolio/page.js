@@ -35,7 +35,7 @@ export default async function PortfolioPage() {
             </div>
           </section>
         ),
-        grid: () => <section className="pb-28"><div className="shell"><PortfolioGrid projects={projects} /></div></section>,
+        grid: (b) => <section className="pb-28"><div className="shell"><PortfolioGrid projects={projects} look={b.cardLook} perPage={b.perPage} /></div></section>,
       }} />
     </>
   );
