@@ -152,7 +152,7 @@ async function Block({ b, first, ctx }) {
       const v = videoEmbed({ provider: 'other', url: b.url });
       return v ? wrap(<div className="mx-auto max-w-5xl"><Head heading={b.heading} />
         <div className="aspect-video overflow-hidden rounded-2xl border border-line bg-raised">
-          {v.type === 'iframe' ? <iframe src={v.src} title={b.heading || 'Video'} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" /> : <video src={v.src} controls preload="metadata" className="h-full w-full" />}
+          {v.type === 'iframe' ? <iframe src={v.src} title={b.heading || 'Video'} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" /> : <video src={v.src} poster={b.poster || undefined} controls playsInline preload={b.poster ? 'none' : 'metadata'} className="h-full w-full bg-black object-contain" />}
         </div>{b.caption && <p className="mt-3 text-center text-sm text-muted">{b.caption}</p>}</div>) : null;
     }
     case 'faq': {
