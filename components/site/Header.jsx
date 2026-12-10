@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu, X, Moon, Sun, Monitor, ArrowUpRight, UserRound, ChevronDown } from 'lucide-react';
 import { MegaPanel, MegaMobile } from './MegaMenu';
+import SearchButton from './SearchButton';
 import { cn } from '@/lib/utils';
 
 
@@ -147,6 +148,7 @@ export default function Header({ site, links = [], cta = {}, account = false, th
           </div>
         ))}
         <div className="flex items-center gap-2">
+          <SearchButton />
           <ThemeToggle cfg={theme} />
           {account && <Link href="/account" aria-label="My account" title="My account" className={cn('grid h-10 w-10 place-items-center rounded-full border text-ink transition hover:bg-raised', path.startsWith('/account') ? 'border-signal bg-signal/10' : 'border-line')}><UserRound size={17} /></Link>}
           {cta.show !== false && <Link href={cta.href || '/contact'} className="btn-primary btn-sm hidden sm:inline-flex">{cta.label || 'Hire me'} <ArrowUpRight size={16} /></Link>}

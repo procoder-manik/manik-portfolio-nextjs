@@ -71,8 +71,11 @@
     + '.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}.seg button{border:0;background:none;color:var(--mut);cursor:pointer;border-radius:999px;padding:7px 4px;font-size:12.5px;font-weight:600}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px -3px rgba(15,27,61,.3)}'
     + '.go{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;text-decoration:none}.go:disabled{opacity:.6;cursor:default}'
     + '.err{color:#dc2626;font-size:12.5px;margin-top:8px}.note{color:var(--mut);font-size:11.5px;margin-top:8px;text-align:center}.done{text-align:center;padding:22px 6px}.done .ico{margin:0 auto 12px;width:56px;height:56px;border-radius:999px;background:#059669}.done b{font-size:17px}.done p{color:var(--body);margin-top:6px}.hp{position:absolute;left:-9999px}'
+    + '.ask{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}.ask label{margin:0 0 6px}.askrow{display:flex;gap:8px}.askrow input{border-radius:999px}.askrow button{width:44px;height:44px;flex:none;border:0;border-radius:999px;cursor:pointer;display:grid;place-items:center}.askrow button svg{width:18px;height:18px}'
+    + '.dim{display:none}'
     + '@media(max-width:640px){.fab{touch-action:none;' + side + ':14px;bottom:calc(var(--mb,' + mb + 'px) + env(safe-area-inset-bottom));padding:0}.fab em{display:none}'
-    + '.panel{left:0;right:0;bottom:0;width:100%;max-height:88vh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}input,select,textarea{font-size:16px}.w.open .fab{display:none}}'
+    + '.dim{display:block;position:fixed;inset:0;background:rgba(8,14,34,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}'
+    + '.panel{left:12px;right:12px;top:12px;bottom:12px;margin:auto 0;width:auto;height:fit-content;max-height:calc(100% - 24px);border-radius:24px}input,select,textarea{font-size:16px}.w.open .fab{display:none}}'
     + '@media print{.w{display:none}}@media(prefers-reduced-motion:reduce){.panel{animation:none}.fab,.opt{transition:none}}';
 
   var I = {
@@ -86,8 +89,8 @@
   var style = document.createElement('style'); style.textContent = css; root.appendChild(style);
   var w = document.createElement('div'); w.className = 'w'; root.appendChild(w);
   /* Follow the page: above the installed app's bottom tab bar (html[data-appbar]), and out of the way while the phone menu is open (html[data-menu-open]). */
-  function follow() { var d = document.documentElement; w.style.setProperty('--mb', (mb + (d.hasAttribute('data-appbar') ? 72 : 0)) + 'px'); host.style.display = d.hasAttribute('data-menu-open') && !w.classList.contains('open') ? 'none' : ''; }
-  follow(); if (window.MutationObserver) new MutationObserver(follow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-appbar', 'data-menu-open'] });
+  function follow() { var d = document.documentElement; w.style.setProperty('--mb', (mb + (d.hasAttribute('data-appbar') ? 72 : 0)) + 'px'); host.style.display = (d.hasAttribute('data-menu-open') && !w.classList.contains('open')) || d.hasAttribute('data-chat-open') ? 'none' : ''; }
+  follow(); if (window.MutationObserver) new MutationObserver(follow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-appbar', 'data-menu-open', 'data-chat-open'] });
   var fab = document.createElement('button');
   fab.type = 'button'; fab.className = 'fab tex'; fab.setAttribute('aria-label', 'Contact ' + (c.owner || 'Manik')); fab.setAttribute('aria-expanded', 'false');
   fab.innerHTML = I.chat + '<em style="font-style:normal">Contact me</em>';
@@ -148,9 +151,20 @@
     if (!panel) { panel = document.createElement('div'); panel.className = 'panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Quick contact'); w.appendChild(panel); }
     w.classList.toggle('dark', document.documentElement.getAttribute('data-theme') === 'dark');
     w.classList.add('open'); fab.setAttribute('aria-expanded', 'true');
+    if (!dim) { dim = document.createElement('div'); dim.className = 'dim'; dim.addEventListener('click', close); w.insertBefore(dim, panel); }
+    fit();
     loadOptions(); render();
   }
-  function close() { if (panel) { panel.remove(); panel = null; } w.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); }
+  function close() { if (dim) { dim.remove(); dim = null; } if (panel) { panel.remove(); panel = null; } w.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); }
+
+  /* Phones: center the popup in the part of the screen the keyboard leaves visible. */
+  var dim = null, vv = window.visualViewport;
+  function fit() {
+    if (!panel) return;
+    if (!vv || !phone.matches) { panel.style.top = panel.style.bottom = ''; return; }
+    panel.style.top = (vv.offsetTop + 12) + 'px'; panel.style.bottom = Math.max(12, window.innerHeight - vv.height - vv.offsetTop + 12) + 'px';
+  }
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 
   function head(title, sub, back) {
     return '<div class="head tex">' + (back ? '<button type="button" class="back" data-act="menu" aria-label="Back">&lsaquo;</button>' : '') + '<div><h2>' + e(title) + '</h2><p>' + e(sub) + '</p></div><button type="button" class="x" data-act="close" aria-label="Close">&times;</button></div>';
@@ -170,7 +184,7 @@
         + (c.wa ? option('whatsapp', '#25d366', I.wa, 'WhatsApp', 'Start a chat with your message ready') : '')
         + (c.email ? option('email', '#0ea5e9', I.mail, 'Email', 'Opens your email app, already filled in') : '')
         + option('message', '#2563eb', I.send, 'Send a message here', 'No app needed, I reply by email')
-        + (c.assistant ? '<button type="button" class="link" data-act="assistant">Have a quick question? Ask the assistant</button>' : '')
+        + (c.assistant ? '<form class="ask" data-ask><label for="q-ask">Have a quick question? Chat with my assistant</label><div class="askrow"><input id="q-ask" maxlength="300" placeholder="Type your question" autocomplete="off"><button type="submit" class="tex" aria-label="Ask">' + I.send + '</button></div></form>' : '')
         + '</div>';
     } else if (step === 'form') {
       var m = method;
@@ -254,7 +268,11 @@
     else if (id === 'q-msg') { state.message = v; touched.message = true; }
     else if (id === 'q-name') state.name = v; else if (id === 'q-email') state.email = v; else if (id === 'q-phone') state.phone = v;
   });
-  w.addEventListener('submit', function (ev) { ev.preventDefault(); submit(ev.target); });
+  w.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (ev.target.hasAttribute('data-ask')) { var q = ev.target.querySelector('input').value.trim(); close(); window.dispatchEvent(new CustomEvent('mh-open-chat', { detail: { q: q } })); return; }
+    submit(ev.target);
+  });
   // Keys typed in the form never trigger the page's own shortcuts.
   w.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); ev.stopPropagation(); });
 

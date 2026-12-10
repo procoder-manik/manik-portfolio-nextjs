@@ -13,10 +13,32 @@ export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) 
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [lead, setLead] = useState({ show: false, sent: false });
+  const [phone, setPhone] = useState(false);
+  const [view, setView] = useState(null);
   const end = useRef(null);
+  const askRef = useRef(null);
 
-  // With quick contact on, that widget is the one floating button and opens this chat from its menu.
-  useEffect(() => { const h = () => setOpen(true); window.addEventListener('mh-open-chat', h); return () => window.removeEventListener('mh-open-chat', h); }, []);
+  // With quick contact on, that widget is the one floating button and opens this chat from its menu,
+  // sometimes with the visitor's first question already typed.
+  useEffect(() => {
+    const h = (e) => { setOpen(true); const q = e.detail?.q; if (q) setTimeout(() => askRef.current?.(q), 50); };
+    window.addEventListener('mh-open-chat', h); return () => window.removeEventListener('mh-open-chat', h);
+  }, []);
+  // Phones get a centered popup that stays inside the part of the screen the keyboard leaves visible.
+  useEffect(() => { const m = window.matchMedia('(max-width: 640px)'); const f = () => setPhone(m.matches); f(); m.addEventListener?.('change', f); return () => m.removeEventListener?.('change', f); }, []);
+  useEffect(() => {
+    const v = window.visualViewport; if (!open || !phone || !v) return;
+    const f = () => setView({ h: v.height, t: v.offsetTop }); f();
+    v.addEventListener('resize', f); v.addEventListener('scroll', f);
+    return () => { v.removeEventListener('resize', f); v.removeEventListener('scroll', f); };
+  }, [open, phone]);
+  // While the chat is open the floating contact button steps aside (it watches html[data-chat-open]). Escape closes.
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-chat-open', open);
+    const k = (e) => { if (e.key === 'Escape') setOpen(false); };
+    if (open) window.addEventListener('keydown', k);
+    return () => { window.removeEventListener('keydown', k); document.documentElement.removeAttribute('data-chat-open'); };
+  }, [open]);
 
   useEffect(() => { try { const s = sessionStorage.getItem('mh-chat'); if (s) setMsgs(JSON.parse(s)); } catch {} }, []);
   useEffect(() => { try { sessionStorage.setItem('mh-chat', JSON.stringify(msgs.slice(-30))); } catch {} end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [msgs, open, lead]);
@@ -33,6 +55,7 @@ export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) 
     } catch { setMsgs((m) => [...m, { role: 'bot', text: 'Something went wrong. Email ' + site.email + ' instead.' }]); }
     setBusy(false);
   }
+  askRef.current = ask;
 
   async function sendLead(e) {
     e.preventDefault();
@@ -43,12 +66,11 @@ export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) 
     else { const j = await r.json().catch(() => ({})); alert(j.error || 'Could not send. Try email instead.'); }
   }
 
-  return (
-    <div className={`no-print fixed bottom-4 z-[70] sm:bottom-6 ${cfg.position === 'right' ? 'right-4 sm:right-6' : 'left-4 sm:left-6'}`}>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ opacity: 0, y: 16, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: .97 }} transition={{ duration: .3, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-3 flex h-[min(560px,calc(100vh-120px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)]" role="dialog" aria-label={cfg.title}>
+  const panel = (
+          <motion.div key="chat" initial={{ opacity: 0, y: 16, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: .97 }} transition={{ duration: .3, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className={`flex flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ${phone ? 'w-full max-w-[420px]' : 'mb-3 h-[min(560px,calc(100vh-120px))] w-[min(380px,calc(100vw-32px))]'}`}
+            style={phone ? { height: Math.min(560, (view?.h || window.innerHeight) - 24) } : undefined} role="dialog" aria-modal={phone || undefined} aria-label={cfg.title}>
             <div className="tex tex-signal flex items-center gap-3 px-4 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <span className="relative"><img loading="lazy" decoding="async" src={site.avatar} alt="" className="h-10 w-10 rounded-full object-cover" /><span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-good ring-2 ring-white" /></span>
@@ -87,8 +109,23 @@ export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) 
             </form>
             {cfg.whatsappHandoff && site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="border-t border-line py-2 text-center text-xs text-muted hover:text-ink">Prefer WhatsApp? Chat there instead</a>}
           </motion.div>
-        )}
-      </AnimatePresence>
+  );
+
+  return (
+    <>
+      {phone && (
+        <AnimatePresence>
+          {open && (
+            <motion.div key="dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}
+              className="no-print fixed inset-x-0 top-0 flex items-center justify-center bg-[#080e22]/50 p-3 backdrop-blur-[2px]"
+              style={{ zIndex: 2147483002, top: view?.t || 0, height: view?.h || '100%' }}>
+              {panel}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
+    <div className={`no-print fixed bottom-4 z-[70] sm:bottom-6 ${cfg.position === 'right' ? 'right-4 sm:right-6' : 'left-4 sm:left-6'}`}>
+      {!phone && <AnimatePresence>{open && panel}</AnimatePresence>}
       {!hideButton && <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat' : 'Open chat'}
         className={`group ${cfg.position === 'right' ? 'ml-auto' : 'mr-auto'} tex tex-signal grid h-14 w-14 place-items-center rounded-full ring-1 ring-white/25 transition hover:scale-105`}>
         <AnimatePresence mode="wait" initial={false}>
@@ -98,6 +135,7 @@ export default function ChatWidget({ cfg = {}, site = {}, hideButton = false }) 
         </AnimatePresence>
       </button>}
     </div>
+    </>
   );
 }
 

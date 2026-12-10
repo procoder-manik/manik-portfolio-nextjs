@@ -35,7 +35,10 @@ export default async function CaseStudiesPage() {
             <div className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_20%_0%,#000,transparent)]" />
             <div className="pointer-events-none absolute -right-40 -top-32 h-[460px] w-[460px] rounded-full bg-signal/15 blur-[120px]" />
             <div className="shell relative grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
-              <h1 className="h-display max-w-[11ch]">{b.heading || home.caseStudies?.heading || 'Case studies'}</h1>
+              <div>
+                {list.length > 0 && <p className="chip mb-5 w-fit"><span className="h-2 w-2 rounded-full bg-signal" />{list.length} case {list.length === 1 ? 'study' : 'studies'}</p>}
+                <h1 className="h-display max-w-[11ch]">{b.heading || home.caseStudies?.heading || 'Case studies'}</h1>
+              </div>
               <p className="lede lg:ml-auto lg:text-right">{b.text || home.caseStudies?.intro}</p>
             </div>
           </section>
