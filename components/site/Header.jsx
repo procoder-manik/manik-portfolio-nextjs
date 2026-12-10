@@ -96,6 +96,8 @@ export default function Header({ site, links = [], cta = {}, account = false, th
     return () => window.removeEventListener('scroll', on);
   }, []);
   useEffect(() => setOpen(false), [path]);
+  // While the phone menu is open, floating buttons (quick contact) step aside so every menu link can be tapped.
+  useEffect(() => { document.documentElement.toggleAttribute('data-menu-open', open); return () => document.documentElement.removeAttribute('data-menu-open'); }, [open]);
   useEffect(() => {
     if (!home) return;
     const els = NAV.filter((n) => n.hash).map((n) => document.getElementById(n.hash)).filter(Boolean);
