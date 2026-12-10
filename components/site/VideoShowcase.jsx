@@ -10,7 +10,7 @@ export default function VideoShowcase({ src, type, poster, title, label = 'manik
   const start = () => { setOn(true); if (type !== 'iframe') setTimeout(() => { const v = ref.current; v?.play?.().catch(() => { if (v) { v.muted = true; v.play().catch(() => {}); } }); }, 30); };
   return (
     <div className="vshow relative mx-auto max-w-5xl">
-      <div aria-hidden className="pointer-events-none absolute -inset-x-10 -inset-y-8 -z-10 rounded-[48px] bg-[radial-gradient(60%_60%_at_50%_45%,rgb(var(--signal)/.22),transparent_70%)] blur-2xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -inset-y-6 -z-10 sm:-inset-x-10 sm:-inset-y-8 rounded-[48px] bg-[radial-gradient(60%_60%_at_50%_45%,rgb(var(--signal)/.22),transparent_70%)] blur-2xl" />
       <div className="vframe">
         <div className="overflow-hidden rounded-[22px] bg-surface">
           <div className="flex items-center gap-2 border-b border-line/70 bg-raised/60 px-4 py-2.5">

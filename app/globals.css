@@ -504,3 +504,6 @@ html[data-appbar] [data-backtotop] { margin-bottom: calc(4.2rem + env(safe-area-
   animation: vspin 7s linear infinite; }
 @keyframes vspin { to { --vang: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .vframe { animation: none; } }
+
+/* Nothing may make the page wider than the screen: on phones that would push the fixed tab bar off the bottom. */
+html, body { overflow-x: clip; }
